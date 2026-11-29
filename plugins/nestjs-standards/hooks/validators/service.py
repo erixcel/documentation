@@ -105,6 +105,8 @@ def _validate_service_database_imports(source):
 def _validate_service_database_calls(source):
     if re.search(r"\b(?:database|db)\s*\.\s*(?:select|insert|update|delete)\s*\(", source):
         return ["El Service no debe ejecutar consultas Drizzle directamente."]
+    if re.search(r"\b(?:this\s*\.\s*\w+|database|db)\s*\.\s*transaction\s*\(", source):
+        return ["El Service no abre transacciones: invoca un método de la TransctQuery correspondiente."]
     return []
 
 

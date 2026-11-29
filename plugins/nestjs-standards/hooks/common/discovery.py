@@ -51,7 +51,7 @@ def source_files(root):
             return True
         section = tail[0]
         if section == "queries":
-            return name.endswith(".query.ts") and len(tail) >= 3
+            return name.endswith((".query.ts", "-transct.db.ts")) and len(tail) >= 3
         if section == "core":
             return name.endswith(".core.ts") and len(tail) == 2
         if section == "modules":

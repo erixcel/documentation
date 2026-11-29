@@ -3,7 +3,7 @@ title: "queries"
 sidebarTitle: "queries"
 ---
 
-Esta carpeta organiza el acceso a datos de **cada tabla por separado**. Crea una subcarpeta por tabla (por ejemplo, `producto`) y coloca **como máximo dos archivos** dentro de ella.
+Esta carpeta organiza el acceso a datos de **cada tabla por separado**. Crea una subcarpeta por tabla (por ejemplo, `producto`) y coloca **como máximo tres archivos** dentro de ella.
 
 ## Estructura
 
@@ -11,7 +11,8 @@ Esta carpeta organiza el acceso a datos de **cada tabla por separado**. Crea una
 queries/
 ├── producto/
 │   ├── producto.query.ts
-│   └── producto-join.query.ts
+│   ├── producto-join.query.ts
+│   └── producto-transct.db.ts
 └── categoria/
     ├── categoria.query.ts
     └── categoria-join.query.ts
@@ -21,7 +22,7 @@ queries/
 
 **Nueva regla: encapsulación de Query.**
 
-Los archivos `*.query.ts` y `*-join.query.ts` deben contener **solo imports, decoradores (por ejemplo, `@Injectable()`) y exactamente una clase** en el nivel superior.
+Los archivos `*.query.ts`, `*-join.query.ts` y `*-transct.db.ts` deben contener **solo imports, decoradores (por ejemplo, `@Injectable()`) y exactamente una clase** en el nivel superior.
 
 No declares `const`, `let`, `var`, funciones, tipos ni otras clases **fuera de esa clase**. Las constantes locales **dentro de métodos** sí están permitidas.
 
@@ -35,10 +36,11 @@ El Hook **Query Validator** verifica esta regla al terminar una interacción que
 | --- | --- | --- |
 | `nombre-tabla.query.ts` | `SELECT`, `INSERT`, `UPDATE`, `DELETE` | Consultar y modificar **únicamente la tabla base**, sin importar ni mencionar otras tablas. |
 | `nombre-tabla-join.query.ts` | **Solo `SELECT`** | Puede utilizar `JOIN` con otras tablas relacionadas, pero nunca insertar, actualizar ni eliminar registros. |
+| `nombre-tabla-transct.db.ts` | `SELECT`, `JOIN`, `INSERT`, `UPDATE`, `DELETE` dentro de una transacción | Tabla principal obligatoria, tablas relacionadas como efectos colaterales; sin dependencias de otras Queries. |
 
-Ambos archivos pueden usar `@Injectable()` de NestJS, Drizzle ORM y la conexión exportada desde `@db/connection.db`.
+Los tres archivos pueden usar `@Injectable()` de NestJS, Drizzle ORM y la conexión exportada desde `@db/connection.db`.
 
-**Convención:** para la tabla `producto`, las clases serían `ProductoQuery` y `ProductoJoinQuery`. Los ejemplos de `producto` y `categoria` son genéricos: adapta los nombres de campos a tus esquemas reales.
+**Convención:** para la tabla `producto`, las clases serían `ProductoQuery`, `ProductoJoinQuery` y `ProductoTransctQuery`. Los ejemplos de `producto` y `categoria` son genéricos: adapta los nombres de campos a tus esquemas reales.
 
 ## Ejemplo: `producto.query.ts` (una sola tabla)
 
@@ -158,5 +160,47 @@ export class ProductoJoinQuery {
 
 **Regla:** este archivo contiene solamente consultas `SELECT` con relaciones. Los campos `categoriaId` y `nombre` son ilustrativos; adáptalos a tus tablas.
 
+
+## Ejemplo: `producto-transct.db.ts` (transacción autónoma)
+
+Este tercer archivo es opcional. A diferencia del CRUD simple y el JOIN de lectura, permite agrupar operaciones de varias tablas en una sola unidad atómica. La extensión `-transct.db.ts` es intencional; los otros dos archivos conservan `.query.ts`.
+
+Las transacciones se implementan únicamente en `src/queries/<tabla>/<tabla>-transct.db.ts`, mediante `database.transaction(async (tx) => { ... })`. Todas las consultas de la operación se ejecutan directamente con el mismo `tx`; no se importan, inyectan ni invocan otras clases Query (ni las hermanas). La tabla del archivo es la principal y debe participar en cada transacción; las tablas relacionadas pueden leerse o modificarse solo como efectos colaterales necesarios. El Service prepara datos, aplica reglas de negocio e invoca el método transaccional; no abre transacciones ni ejecuta Drizzle directamente. `connection.db.ts` conserva únicamente la conexión Drizzle, sin Proxy, AsyncLocalStorage ni función global de transacción.
+
+- Declara una única clase exportada `ProductoTransctQuery` con `@Injectable()`. Regístrala como provider donde se necesite.
+- Importa las definiciones `*.table.ts` necesarias, no otras Queries. Los métodos privados propios pueden preparar datos; las operaciones SQL se mantienen dentro del callback de la transacción.
+- Usa el parámetro `tx` para todos los SELECT, JOIN, INSERT, UPDATE y DELETE de la unidad atómica. No utilices `database.select()`, `database.update()` u otras operaciones fuera de ese contexto.
+- Drizzle confirma al finalizar correctamente y revierte si se propaga una excepción. Si una escritura no afecta registros y eso representa un fallo, lanza un error dentro del callback. No ocultes errores ni incluyas llamadas HTTP externas esperando que PostgreSQL pueda revertirlas.
+- La tabla principal debe ser el centro de la operación; no utilices este archivo como contenedor genérico de transacciones ajenas.
+
+```typescript producto-transct.db.ts
+import { Injectable } from '@nestjs/common';
+import { eq, sql } from 'drizzle-orm';
+import { database } from '@db/connection.db';
+import { productos } from '@db/tables/producto.table';
+import { categorias } from '@db/tables/categoria.table';
+
+@Injectable()
+export class ProductoTransctQuery {
+  async createWithCategoryCount(data: typeof productos.$inferInsert, categoriaId: number) {
+    return database.transaction(async (tx) => {
+      const [producto] = await tx.insert(productos)
+        .values({ ...data, categoriaId }).returning();
+
+      const [categoria] = await tx.update(categorias)
+        .set({ totalProductos: sql`${categorias.totalProductos} + 1`, updatedAt: new Date() })
+        .where(eq(categorias.id, categoriaId)).returning();
+
+      if (!producto || !categoria) throw new Error('No se pudo registrar el producto y su categoría');
+
+      return producto;
+    });
+  }
+}
+```
+
+El ejemplo presupone una categoría con un contador `totalProductos`; adapta los campos al esquema real. Si falla la actualización colateral, también se revierte la creación del producto.
+
+El Service inyecta `ProductoTransctQuery` y llama a `createWithCategoryCount(data, categoriaId)`. No importa `database` ni conoce `tx`. El Query Validator comprueba estáticamente el patrón, las dependencias y el uso de la tabla base; no sustituye el compilador ni las pruebas de integración.
 
 **Nota sobre tipos:** por la convención actual de Erixcel, `*.table.ts` exporta tablas `pgTable` y opcionalmente enums `pgEnum`, **no** declaraciones `type` ni `interface`. Los tipos Drizzle se referencian desde los consumidores con `typeof tabla.$inferSelect` o `typeof tabla.$inferInsert`, o mediante contratos definidos fuera del archivo de tabla.

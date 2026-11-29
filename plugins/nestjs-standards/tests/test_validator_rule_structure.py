@@ -12,7 +12,7 @@ ENTRYPOINTS = {
     "dto": ("validate_dto", 5),
     "functions": ("validate_function", 7),
     "module": ("validate_module", 6),
-    "query": ("validate_query", 4),
+    "query": ("validate_query", 5),
     "script": ("validate_script", 3),
     "seed": ("validate_seed", 6),
     "service": ("validate_service", 7),

@@ -40,7 +40,7 @@ La Skill específica **`nestjs-queries`** complementa `nestjs-db`, consulta la g
 - **Detect Changes** (`UserPromptSubmit`): registra archivos vigilados de NestJS al iniciar cada turno.
 
 ### Al terminar (11)
-- **Query Validator** (`*.query.ts`): una sola clase por archivo; separación de consultas normales y con JOIN.
+- **Query Validator** (`*.query.ts`, `*-transct.db.ts`): una sola clase por archivo; separación de CRUD, JOIN de lectura y transacciones autónomas con tabla principal, tx y sin otras Queries.
 - **Core Validator** (`*.core.ts`): función única `setupNombre(app)` e integración en `main.ts`.
 - **Controller Validator** (`*.controller.ts`): clases Controller, decoradores Swagger/TraceNode, delegación directa al Service y un DTO `<metodo-en-kebab-case>.dto.ts` por cada método (excepto `constructor`). Solo esos DTO deben existir en el directorio `dto/`; revisa también cambios en los propios DTO.
 - **Service Validator** (`*.service.ts`): exactamente una clase Service exportada con `@Injectable()`; admite imports y decoradores, prohíbe `type`, `interface`, otras constantes y funciones fuera de la clase; el acceso a datos va mediante Queries.

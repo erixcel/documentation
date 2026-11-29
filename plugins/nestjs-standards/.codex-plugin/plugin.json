@@ -1,6 +1,6 @@
 {
   "name": "nestjs-standards",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Nueve Skills NestJS y doce Hooks independientes para Query, Core, Controllers, Services, Modules, DTO, Functions, Drizzle, Seeds, Scripts y TypeScript.",
   "skills": "./skills/",
   "interface": {

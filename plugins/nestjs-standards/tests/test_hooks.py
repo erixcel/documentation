@@ -174,6 +174,39 @@ export class AdministratorsJoinQuery {
 """)
         self.assertEqual(self.invoke("validate-query.py", "Stop"), {})
 
+    def test_transct_query_lifecycle(self):
+        self.begin()
+        transct = self.query.with_name("administrators-transct.db.ts")
+        valid = """import { database } from '@db/connection.db';
+import { administrators } from '@db/tables/administrators.table';
+import { users } from '@db/tables/users.table';
+@Injectable()
+export class AdministratorsTransctQuery {
+  async save(data) {
+    return database.transaction(async (tx) => {
+      await tx.insert(administrators).values(data);
+      await tx.update(users).set({ active: true });
+    });
+  }
+}
+"""
+        transct.write_text(valid)
+        self.assertEqual(self.invoke("validate-query.py", "Stop"), {})
+        for invalid in (
+            "import { UsersQuery } from '@queries/users/users.query';\n" + valid,
+            valid.replace("tx.update(users)", "database.update(users)"),
+            valid.replace("tx.insert(administrators)", "tx.insert(users)"),
+            valid.replace("database.transaction(async (tx) => {", "other(async (tx) => {"),
+        ):
+            transct.write_text(invalid)
+            self.assertEqual(self.invoke("validate-query.py", "Stop").get("decision"), "block")
+        transct.write_text(valid)
+        result = subprocess.run(
+            [sys.executable, str(HOOKS / "validate-query.py"), "--check", str(transct)],
+            capture_output=True, text=True, env=self.env,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_no_snapshot_only_warns(self):
         out = self.invoke("validate-core.py", "Stop")
         self.assertNotIn("decision", out)

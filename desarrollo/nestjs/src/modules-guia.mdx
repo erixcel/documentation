@@ -83,7 +83,7 @@ Para utilidades estáticas, crea una carpeta `functions/` y sigue las [convencio
 | Archivo | Responsabilidad |
 | --- | --- |
 | `*.controller.ts` | Define rutas, métodos HTTP, guards y documentación Swagger. **Sin lógica de negocio**. |
-| `*.service.ts` | Implementa validaciones, reglas de negocio, sanitización y coordinación de queries. |
+| `*.service.ts` | Implementa validaciones, reglas de negocio, sanitización y coordinación de queries. Para operaciones atómicas de varias tablas invoca una `TransctQuery` sin abrir transacciones directamente. |
 | `*.module.ts` | Registra controllers, providers e imports/exports de NestJS. |
 | `dto/*.dto.ts` | Tipos de petición y respuesta, validaciones y documentación Swagger de los endpoints. |
 

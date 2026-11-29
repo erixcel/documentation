@@ -21,7 +21,8 @@ src/
 ├── queries/
 │   └── [tabla]/
 │       ├── [tabla].query.ts
-│       └── [tabla]-join.query.ts
+│       ├── [tabla]-join.query.ts
+│       └── [tabla]-transct.db.ts
 └── seeds/                 # Plano: sin subcarpetas ni JSON
     └── [tabla].seed.ts
 ```
@@ -49,6 +50,7 @@ Consulta [`tables`](/desarrollo/nestjs/src/db/tables) para ejemplos completos.
 
 - `[tabla].query.ts` contiene operaciones **atómicas de una tabla** (CRUD, filtros, paginación, conteos).
 - `[tabla]-join.query.ts` contiene consultas **relacionales**, utilizando la tabla principal como base.
+- `[tabla]-transct.db.ts` encapsula transacciones autónomas de la tabla base y cambios colaterales relacionados, usando el mismo `tx` sin importar otras Queries. Consulta la [guía de Queries](/desarrollo/nestjs/src/queries-guia).
 - Los services inyectan estas clases para acceder a la BD; no escriben consultas SQL ni instancian directamente la conexión.
 - Registra en `connection.db.ts` las tablas que realmente existen en tu proyecto. No importes tablas de ejemplo que no estén implementadas.
 

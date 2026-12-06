@@ -6,7 +6,7 @@ export function validateArchitecture(root, changed, files) {
   const pages = new Set();
   const currentPaths = Object.keys(files);
   const appView = path => path.startsWith('src/app/pages/') || path.startsWith('src/app/components/');
-  const checkMain = changed.some(path => appView(path) || path === 'src/app/app.ts' || path === 'src/app/main.html');
+  const checkMain = changed.some(path => appView(path) || path === 'src/app/app.ts' || path === 'src/app/app.html');
 
   for (const path of changed) {
     const parts = path.split('/');
@@ -34,7 +34,7 @@ export function validateArchitecture(root, changed, files) {
   }
 
   if (checkMain && currentPaths.some(appView)) {
-    for (const path of ['src/app/app.ts', 'src/app/main.html', 'src/app/app.routes.ts']) {
+    for (const path of ['src/app/app.ts', 'src/app/app.html', 'src/app/app.routes.ts']) {
       if (!existsSync(join(root, path))) issues.push(path + ': falta en la estructura Angular.');
     }
   }

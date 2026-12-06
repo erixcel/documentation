@@ -1,7 +1,7 @@
 ---
 title: "Componente raíz y configuración de Angular"
 sidebarTitle: "app"
-description: "Agrupa app.ts y main.html, la configuración y rutas de Angular, las pantallas y los componentes reutilizados entre las áreas de la aplicación."
+description: "Agrupa app.ts y app.html, la configuración y rutas de Angular, las pantallas y los componentes reutilizados entre las áreas de la aplicación."
 keywords: [Angular, app, providers, configuración]
 ---
 
@@ -10,7 +10,7 @@ Usa `src/app/` para agrupar el componente raíz, la configuración de Angular y 
 ~~~text
 src/app/
 ├── app.ts
-├── main.html
+├── app.html
 ├── app.config.ts
 ├── app.config.server.ts
 ├── app.routes.ts
@@ -23,7 +23,7 @@ src/app/
 | Archivo o carpeta | Para qué sirve |
 | --- | --- |
 | `app.ts` | Declara el componente raíz `App` que se inicializa desde [src/main.ts](/desarrollo/angular/src/main). |
-| `main.html` | Es la plantilla de `App`. Contiene el `router-outlet` principal y puede montar las alertas y los toasts globales. |
+| `app.html` | Es la plantilla de `App`. Contiene el `router-outlet` principal y puede montar las alertas y los toasts globales. |
 | `app.config.ts` | Registra providers globales como el router y el cliente de API. |
 | `app.config.server.ts` | Amplía la configuración cuando la aplicación compila para servidor. |
 | `app.routes.ts` | Declara el árbol único de [rutas](/desarrollo/angular/src/routes). |
@@ -41,12 +41,12 @@ import { RouterOutlet } from '@angular/router';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],
-  templateUrl: './main.html',
+  templateUrl: './app.html',
 })
 export class App {}
 ~~~
 
-~~~html main.html
+~~~html app.html
 <router-outlet />
 ~~~
 

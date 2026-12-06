@@ -191,13 +191,13 @@
                     "group": "app",
                     "root": "desarrollo/angular/src/app",
                     "pages": [
+                      "desarrollo/angular/src/enums",
+                      "desarrollo/angular/src/functions",
                       "desarrollo/angular/src/pages"
                     ]
                   },
                   "desarrollo/angular/src/components",
-                  "desarrollo/angular/src/enums",
                   "desarrollo/angular/src/environments",
-                  "desarrollo/angular/src/functions",
                   "desarrollo/angular/src/guards",
                   "desarrollo/angular/src/interfaces",
                   "desarrollo/angular/src/routes",

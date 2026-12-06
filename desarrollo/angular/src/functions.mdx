@@ -5,6 +5,6 @@ description: "Agrupa utilidades generales de TypeScript con sufijo .function.ts 
 keywords: [Angular, functions, utilidades, TypeScript]
 ---
 
-Usa `src/functions/` para operaciones generales que pueden invocarse como funciones ordinarias de TypeScript. Organízalas por tema, como `date.function.ts` para conversiones y formatos de fecha.
+Usa `src/app/functions/` para funciones TypeScript que comparten las pantallas, los componentes o los servicios. En Hubsme, el alias `@function/*` apunta a esa carpeta. Organiza las funciones por tema, como `date.function.ts` para fechas y `phone.function.ts` para números de contacto.
 
 Por ejemplo, varias páginas pueden mostrar una fecha en la zona horaria del producto con la misma función. Pasa el valor y las opciones como argumentos. Usa un [servicio](/desarrollo/angular/src/services) cuando la operación necesite estado compartido, inyección de dependencias o acceso a un endpoint.

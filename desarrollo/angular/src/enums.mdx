@@ -5,6 +5,6 @@ description: "Organiza las enumeraciones que comparten los componentes, las pág
 keywords: [Angular, enums, TypeScript]
 ---
 
-Usa `src/enums/` para enumeraciones que necesitan varias partes del frontend. Nombra el archivo por el dominio y usa el sufijo `.enum.ts`, como `service-request-category.enum.ts` para las categorías de una solicitud.
+Usa `src/app/enums/` para enumeraciones que necesitan varias partes de la aplicación. En Hubsme, el alias `@enum/*` apunta a esa carpeta. Nombra el archivo por el dominio y usa el sufijo `.enum.ts`, como `service-request-category.enum.ts` para las categorías de una solicitud, o `consultant-work-modality.enum.ts` para las modalidades de trabajo.
 
 Si los valores forman parte del contrato de la API, usa el tipo generado cuando el cliente ya lo expone. Así los componentes y servicios leen las mismas opciones del backend.

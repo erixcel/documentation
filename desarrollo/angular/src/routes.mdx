@@ -15,7 +15,7 @@ El layout se carga en la ruta padre y las pantallas se montan en su `router-outl
 {
   path: buildPath(PATH.pyme),
   loadComponent: () => import('@app/pages/admin-pyme/admin-pyme').then((m) => m.Pyme),
-  canActivate: [authGuard],
+  canActivate: [userGuard],
   data: { role: 'pyme' },
   children: [
     {
@@ -28,3 +28,15 @@ El layout se carga en la ruta padre y las pantallas se montan en su `router-outl
 ~~~
 
 Usa `buildPath` para generar la ruta completa de un enlace de menú. Usa `getPath` para registrar el segmento relativo de una ruta hija. Mantén las rutas específicas antes de los comodines y conserva los redirects existentes al mover pantallas. Una sección navegable tiene su propia ruta. Por ejemplo, Backoffice registra Reuniones y Pagos a consultores como destinos independientes del menú.
+
+## Configuración por rol
+
+| Export de `path.route.ts` | Para qué sirve |
+| --- | --- |
+| `PATH` | Define los segmentos de las URLs. Las pantallas físicas se vinculan a esos segmentos en `app.routes.ts`. |
+| `ROUTE_CONFIG.defaultRoutes` | Indica el destino de entrada de cada rol, como el inicio de Backoffice o el dashboard de Pyme o Consultor. |
+| `ROUTE_CONFIG.routeAccess` | Asocia rutas concretas a los roles de usuario que pueden abrirlas. Sus claves se construyen con `buildPath`. |
+| `getWorkspaceRole(url)` | Identifica el área Pyme o Consultor de una URL de entrada a partir de su ruta. |
+| `getDefaultRoute(roles)` | Obtiene el destino predeterminado del primer rol recibido. |
+
+Por ejemplo, el registro `[buildPath(PATH.pyme.tasks)]: ['pyme']` limita `pyme/tasks` al rol Pyme. El `userGuard` comprueba el rol del layout mediante `data.role` y consulta `canAccessRoute()` para las reglas de rutas concretas. La tabla se consulta por coincidencia exacta, así que conserva la protección del layout padre para sus subrutas. Consulta [guards](/desarrollo/angular/src/guards) para el flujo de redirección.

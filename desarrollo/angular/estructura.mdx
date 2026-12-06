@@ -20,6 +20,10 @@ frontend/
     │   ├── app.config.ts
     │   ├── app.routes.ts
     │   ├── components/
+    │   │   ├── diagnostic-report/
+    │   │   └── phone-input/
+    │   ├── enums/
+    │   ├── functions/
     │   └── pages/
     │       ├── admin-backoffice/
     │       ├── admin-consultant/
@@ -29,10 +33,12 @@ frontend/
     │       ├── public-landing/
     │       └── public-meeting-access/
     ├── components/
-    ├── enums/
+    │   ├── alert/
+    │   └── toast/
     ├── environments/
-    ├── functions/
     ├── guards/
+    │   ├── backoffice.guard.ts
+    │   └── user.guard.ts
     ├── interfaces/
     ├── routes/
     │   └── path.route.ts
@@ -52,12 +58,12 @@ frontend/
 | [src/styles.css](/desarrollo/angular/src/styles) | Reúne la hoja global y los tokens de Tailwind. | El color usado por `text-primary`. |
 | [src/api](/desarrollo/angular/src/api) | Guarda el cliente y los contratos generados desde el backend. | `backend.api.ts`. |
 | [src/app](/desarrollo/angular/src/app) | Agrupa el componente raíz, la configuración y las pantallas. | `app.ts` usa `main.html` como plantilla. |
-| [src/app/components](/desarrollo/angular/src/app#componentes-compartidos) | Aloja componentes que comparten las pantallas de la aplicación. | El menú lateral y la barra de navegación. |
-| [src/components](/desarrollo/angular/src/components) | Aloja componentes reutilizables en toda la aplicación. | Un toast, una alerta o un modal general. |
-| [src/enums](/desarrollo/angular/src/enums) | Guarda enumeraciones compartidas. | Categorías de una solicitud de servicio. |
+| [src/app/components](/desarrollo/angular/src/app#componentes-compartidos) | Aloja componentes que comparten las pantallas de Hubsme. | Menú lateral, informe de diagnóstico y campo de teléfono. |
+| [src/app/enums](/desarrollo/angular/src/enums) | Guarda enumeraciones compartidas de la aplicación. | Categorías de una solicitud de servicio. |
+| [src/app/functions](/desarrollo/angular/src/functions) | Reúne funciones TypeScript reutilizadas por el frontend. | Formato de fechas y números de teléfono. |
+| [src/components](/desarrollo/angular/src/components) | Aloja los componentes globales de UI. | `alert/` y `toast/`. |
 | [src/environments](/desarrollo/angular/src/environments) | Expone la configuración del frontend según el entorno. | La URL base de la API. |
-| [src/functions](/desarrollo/angular/src/functions) | Reúne funciones generales de TypeScript. | Formateo de fechas. |
-| [src/guards](/desarrollo/angular/src/guards) | Protege rutas según sesión y rol. | `auth.guard.ts`. |
+| [src/guards](/desarrollo/angular/src/guards) | Protege rutas según sesión y rol. | `backoffice.guard.ts` y `user.guard.ts`. |
 | [src/interfaces](/desarrollo/angular/src/interfaces) | Guarda interfaces de frontend que usan varias piezas. | `toast.interface.ts` y `alert.interface.ts`. |
 | [src/app/pages](/desarrollo/angular/src/pages) | Organiza pantallas, layouts y componentes por alcance. | `admin-backoffice/pages/consultant-payouts/`. |
 | [src/routes](/desarrollo/angular/src/routes) | Guarda segmentos y utilidades para construir URLs. | `path.route.ts`. |

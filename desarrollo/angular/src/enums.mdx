@@ -12,6 +12,6 @@ Si los valores forman parte del contrato de la API, usa el tipo generado cuando 
 
 ## Reglas del Enum Validator
 
-Los enums compartidos entre pantallas viven en \`src/app/enums/*.enum.ts\` (no en el antiguo \`src/enums/\`). Un enum usado únicamente por una página puede vivir en \`<página>/enums/\`. Cada archivo enum contiene imports y declaraciones \`enum\`, no clases, funciones, types ni interfaces ajenos. Importa los enums generados por el backend cuando existan, evitando duplicar el contrato.
+Los enums compartidos entre pantallas viven en `src/app/enums/*.enum.ts` (no en el antiguo `src/enums/`). Un enum usado únicamente por una página puede vivir en `<página>/enums/`. Cada archivo enum contiene imports y declaraciones `enum`, no clases, funciones, types ni interfaces ajenos. Importa los enums generados por el backend cuando existan, evitando duplicar el contrato.
 
 El validador comprueba sufijos, declaraciones mediante TypeScript AST e imports estáticos que crucen ámbitos privados.

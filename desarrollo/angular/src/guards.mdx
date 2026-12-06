@@ -17,6 +17,6 @@ El `userGuard` lee el rol requerido desde `data.role` en la ruta y consulta la [
 
 ## Sufijo y separación de contratos
 
-Los guards terminan en \`*.guard.ts\`, tanto los globales de \`src/guards/\` como los específicos de una página. Angular admite guards funcionales (por ejemplo, \`export const userGuard: CanActivateFn = ...\`) y clases inyectables; **no** es obligatorio convertirlos en Services de clase. No declares \`type\`, \`interface\` o \`enum\` dentro de un guard: utiliza \`interfaces/*.interface.ts\` o \`enums/*.enum.ts\` de su ámbito.
+Los guards terminan en `*.guard.ts`, tanto los globales de `src/guards/` como los específicos de una página. Angular admite guards funcionales (por ejemplo, `export const userGuard: CanActivateFn = ...`) y clases inyectables; **no** es obligatorio convertirlos en Services de clase. No declares `type`, `interface` o `enum` dentro de un guard: utiliza `interfaces/*.interface.ts` o `enums/*.enum.ts` de su ámbito.
 
 El validador de Guards comprueba el nombre, la separación de contratos por AST y los límites de importación privados.

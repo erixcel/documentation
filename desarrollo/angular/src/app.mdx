@@ -15,6 +15,8 @@ src/app/
 ├── app.config.server.ts
 ├── app.routes.ts
 ├── components/
+├── enums/
+├── functions/
 └── pages/
 ~~~
 
@@ -26,6 +28,8 @@ src/app/
 | `app.config.server.ts` | Amplía la configuración cuando la aplicación compila para servidor. |
 | `app.routes.ts` | Declara el árbol único de [rutas](/desarrollo/angular/src/routes). |
 | `components/` | Agrupa componentes compartidos entre las áreas. |
+| [enums/](/desarrollo/angular/src/enums) | Guarda enumeraciones propias de la aplicación. |
+| [functions/](/desarrollo/angular/src/functions) | Guarda funciones TypeScript que reutilizan las pantallas y los servicios. |
 | [pages/](/desarrollo/angular/src/pages) | Aloja las áreas `admin-*` y las pantallas `public-*`. |
 
 ## Componente raíz
@@ -48,4 +52,13 @@ export class App {}
 
 ## Componentes compartidos
 
-Coloca en `src/app/components/` las piezas que reutilizan varias áreas de la aplicación, como `sidebar/` y `navbar/`. Cada área define sus opciones y las entrega al menú compartido. Usa [src/components](/desarrollo/angular/src/components) para piezas generales como los toasts, las alertas o los modales de uso global.
+Coloca en `src/app/components/` las piezas que reutilizan varias pantallas de Hubsme. Cada área entrega sus opciones al menú lateral compartido.
+
+| Componente | Usos |
+| --- | --- |
+| `sidebar/` y `navbar/` | Navegación compartida del panel. |
+| `diagnostic-report/` | Muestra el informe de diagnóstico y permite descargarlo en PDF o Word. Lo usan Pyme, Consultor y Backoffice. |
+| `phone-input/` | Campo de teléfono con prefijo de país para el registro y los perfiles. |
+| `modal-form/`, `pagination/`, `input-search/` y `time-slot-picker/` | Modales, paginación, búsquedas y selección de horarios en pantallas de la aplicación. |
+
+Los componentes globales que monta la plantilla raíz, `alert/` y `toast/`, están en [src/components](/desarrollo/angular/src/components).

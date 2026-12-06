@@ -30,8 +30,8 @@ def validate_controller(path):
     # Regla 4: Cada endpoint requiere documentación y orden de decoradores.
     errors.extend(_validate_controller_endpoint_decorators(endpoints))
 
-    # Regla 5: Cada endpoint delega directamente a su Service.
-    errors.extend(_validate_controller_endpoint_delegation(endpoints))
+    # Regla 5: Delegación directa; un webhook admite un acuse HTTP antes del return.
+    errors.extend(_validate_controller_endpoint_delegation(endpoints, path))
 
     # Regla 6: No debe existir lógica de negocio en los endpoints.
     errors.extend(_validate_controller_business_logic(endpoints))
@@ -69,16 +69,78 @@ def _validate_controller_endpoint_decorators(endpoints):
     return errors
 
 
-def _validate_controller_endpoint_delegation(endpoints):
+def _validate_controller_endpoint_delegation(endpoints, path):
     errors = []
     for method, _decorators, body, line in endpoints:
         label = f"Línea {line} ({method})"
-        if body[:2] != ["return", "this"] or not re.search(
-            r"\breturn\s+this\s*\.\s*\w*[Ss]ervice\s*\.\s*\w+\s*\(", " ".join(body)
-        ):
-            errors.append(f"{label}: delega directamente con return this.nombreService.metodo(...).")
+        statements = _controller_statements(body)
+        normal = len(statements) == 1 and _controller_returns_service(statements[0])
+        webhook = (
+            len(statements) == 2
+            and _controller_is_webhook(path, method, statements[1])
+            and _controller_is_http_ack(statements[0])
+            and _controller_returns_service(statements[1])
+        )
+        if not (normal or webhook):
+            errors.append(
+                f"{label}: delega directamente con return this.nombreService.metodo(...). "
+                "Solo los webhooks pueden anteponer una única respuesta HTTP "
+                "(res.sendStatus(200) o res.status(200).send()/end(), también "
+                "con otro código HTTP válido) antes del return al Service."
+            )
     return errors
 
+
+def _controller_statements(body):
+    """Divide solo por ';' al nivel superior; ignora los ';' de argumentos."""
+    statements = []
+    current = []
+    nesting = []
+    pairs = {")": "(", "]": "[", "}": "{"}
+    for token in body:
+        if token == ";" and not nesting:
+            if current:
+                statements.append(current)
+                current = []
+            continue
+        current.append(token)
+        if token in ("(", "[", "{"):
+            nesting.append(token)
+        elif token in pairs and nesting and nesting[-1] == pairs[token]:
+            nesting.pop()
+    if current:
+        statements.append(current)
+    return statements
+
+
+def _controller_returns_service(statement):
+    if statement[:2] != ["return", "this"]:
+        return False
+    return bool(re.match(
+        r"^return\s+this\s*\.\s*\w*[Ss]ervice\s*\.\s*\w+\s*\(",
+        " ".join(statement),
+    ))
+
+
+def _controller_is_webhook(path, method, statement):
+    """La excepción requiere nombre de webhook o Service delegado de webhook."""
+    return (
+        "webhook" in path.stem.lower()
+        or "webhook" in method.lower()
+        or bool(re.search(r"\bthis\s*\.\s*\w*webhook\w*service\b",
+                          " ".join(statement), re.I))
+    )
+
+
+def _controller_is_http_ack(statement):
+    """Admite solo una llamada HTTP de respuesta, con código 100-599."""
+    # El lexer tokeniza los dígitos por separado: 200 -> ["2", "0", "0"].
+    value = "".join(statement)
+    status = r"[1-5][0-9][0-9]"
+    return bool(
+        re.fullmatch(rf"res\.sendStatus\({status}\)", value)
+        or re.fullmatch(rf"res\.status\({status}\)\.(?:send|end)\(\)", value)
+    )
 
 def _validate_controller_business_logic(endpoints):
     errors = []

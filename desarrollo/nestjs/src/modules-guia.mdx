@@ -99,12 +99,40 @@ Esta es una convención estricta de Erixcel, no una regla general de NestJS.
 
 ## Reglas obligatorias para controllers
 
-1. **Un endpoint = una línea dentro del método:** `return this.servicio.metodo(...)`. No ejecutar consultas, conversiones, validaciones ni otras operaciones dentro del controller. Esas tareas corresponden al service.
+1. **Por defecto, un endpoint = una sola instrucción:** `return this.servicio.metodo(...)`. No ejecutar consultas, conversiones, validaciones ni otras operaciones dentro del Controller. **Única excepción:** un webhook puede anteponer una línea que envía una respuesta HTTP explícita y luego ejecutar `return this.webhookService.metodo(...)`. Consulta el ejemplo de webhook más abajo.
 2. **Todo el tipado en los DTO**: usa `CreateDto`, `UpdateDto`, `FiltersDto` y `ResultDto` en lugar de definir objetos de tipos complejos dentro del controller.
 3. **Orden de decoradores:** método HTTP → `@ApiOperation` → `@ApiParam` (solo si aplica) → `@ApiResponse` exitoso → `@ApiResponse` de error → `@TraceNode`.
 4. Los **dos `@ApiResponse` son obligatorios** para cada endpoint, aunque los códigos HTTP específicos puedan cambiar según la operación. Usa siempre el DTO del resultado y `HttpErrorDto` para los errores.
 5. `@TraceNode` es obligatorio, conciso y con **solo `name` y `type: 'controller'`**.
 6. Si el endpoint requiere Swagger multipart, interceptores u otros decoradores, agrégalos entre los anteriores según su necesidad, dejando `@TraceNode` al final.
+
+### Excepción controlada: acuse HTTP en webhooks
+
+Los Controllers normales siguen devolviendo **una sola instrucción**: `return this.nombreService.metodo(...)`. Algunos proveedores de webhooks de pagos necesitan que el servidor confirme la recepción explícitamente, mediante `@Res()` de Express. **Solo cuando el Controller, el método o el Service delegado se identifique como webhook**, el Controller Validator permite exactamente **dos instrucciones**, en este orden:
+
+1. Una respuesta HTTP simple, como `res.sendStatus(200)`, `res.sendStatus(202)`, `res.status(200).send()` o `res.status(204).end()`. Se admiten otros códigos HTTP numéricos entre 100 y 599 según las necesidades del proveedor.
+2. `return this.webhookService.metodo(...)` (o el Service delegado del webhook), sin lógica adicional antes, después ni entre ambas instrucciones.
+
+```typescript monnet-webhook.controller.ts
+@Post('payout')
+@HttpCode(200)
+@ApiOperation({ summary: 'Receive signed Monnet Payout notifications' })
+@ApiResponse({ status: 200, type: MonnetPayoutWebhookResultDto })
+@ApiResponse({ status: 401, type: HttpErrorDto })
+@TraceNode({ name: 'payout', type: 'controller', capture: { input: false, output: false } })
+payout(
+  @Req() request: MonnetWebhookRequest,
+  @Res() res: Response,
+  @Headers('verification') signature?: string,
+) {
+  res.sendStatus(200);
+  return this.webhookService.payout(request.rawBody, signature, request.monnetWebhookId);
+}
+```
+
+Este es un ejemplo de estructura del Controller, no una recomendación de responder siempre con 200. Cuando se utiliza `@Res()` sin `passthrough`, **NestJS ya no administra la respuesta automáticamente**. Al ejecutar `res.sendStatus(200)` se confirma la recepción **antes** de procesar el Service: si el procesamiento falla, el proveedor puede considerar la notificación entregada y no reintentará. Para pagos, aplica la política del proveedor, verifica autenticidad, asegura procesamiento idempotente y considera persistir el evento de forma fiable antes de enviar el acuse. La excepción permite la sintaxis, pero no garantiza que esa estrategia sea adecuada para todos los proveedores.
+
+No se permiten `if`, `const`, `try`, consultas, transformaciones ni otro envío HTTP en el Controller. Las respuestas que incluyen payloads complejos corresponden a una decisión específica de API, fuera de esta excepción de acuse simple.
 
 ### Orden de los decoradores
 

@@ -1,0 +1,40 @@
+---
+title: "Servicios y cliente API en Angular"
+sidebarTitle: "Servicios y API"
+description: "Organiza adaptadores por área, tipa las operaciones con el cliente generado y mantén la lógica de pantalla separada del acceso a los endpoints."
+keywords: [Angular, servicios, OpenAPI, TypeScript]
+---
+
+Un servicio de API conecta un componente con un controller del backend. Usa el cliente generado y declara métodos explícitos para las operaciones que el frontend consume.
+
+## Carpetas y nombres
+
+Ubica los servicios que consumen endpoints en `src/services/api-public/`, `api-pyme/`, `api-consultant/` o `api-backoffice/` según el módulo del backend. Conserva el nombre del módulo en el archivo `.service.ts`. Por ejemplo, `public-consultant.service.ts` envuelve las operaciones públicas del módulo de consultores.
+
+Los servicios generales que no consumen endpoints directamente, como tema, alertas o almacenamiento de sesión, viven en `src/services/`. Los providers que construyen el cliente pueden vivir en `src/app/` o junto a los servicios de su área.
+
+## Métodos tipados
+
+Usa `@Injectable` e `inject` para acceder al cliente. Declara `ApiQuery` y `ApiBody` donde correspondan. Devuelve `Promise<ApiResponse<…>>` para datos y `Promise<Blob>` para descargas. Conserva el tratamiento de errores del flujo que estás editando.
+
+~~~typescript public-consultant.service.ts
+import { Injectable, inject } from '@angular/core';
+import { Api, type ApiQuery, type ApiResponse } from 'api/backend.api';
+
+@Injectable({ providedIn: 'root' })
+export class PublicConsultantService {
+  private readonly api = inject(Api);
+
+  findAll(
+    query: ApiQuery<'publicConsultant', 'publicconsultantFindAll'> = {},
+  ): Promise<ApiResponse<'publicConsultant', 'publicconsultantFindAll'>> {
+    return this.api.publicConsultant.publicconsultantFindAll(query).then((response) => response.data);
+  }
+}
+~~~
+
+Delega al flujo de la funcionalidad cuando necesites coordinar varias peticiones o transformar la respuesta para una vista. Por ejemplo, la agenda puede consultar varios meses de disponibilidad y convertir bloques de 30 minutos en horarios de una hora usando el servicio que consulta un mes.
+
+## Regenerar el cliente
+
+Si el backend cambia un contrato que consume un servicio, sigue el [flujo de generación de la API](/desarrollo/angular/src/api). Después, actualiza el método y sus consumidores según las firmas generadas.

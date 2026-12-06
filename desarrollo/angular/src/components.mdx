@@ -1,0 +1,29 @@
+---
+title: "Componentes y plantillas de Angular"
+sidebarTitle: "Componentes"
+description: "Define componentes standalone, elige el alcance de cada pieza, usa signals y escribe plantillas Angular con control de flujo moderno y estilos Tailwind."
+keywords: [Angular, standalone, signals, Tailwind]
+---
+
+Construye la pantalla con componentes standalone. Coloca en cada área las piezas específicas de su flujo y usa componentes compartidos para la interfaz general.
+
+## Estado y flujo de la plantilla
+
+- Usa `signal` para estado local, `computed` para valores derivados y `effect` para efectos que reaccionan a cambios de estado cuando corresponda.
+- Declara entradas y salidas con `input` y `output` al crear componentes reutilizables.
+- Renderiza condicionales y listas con `@if` y `@for`. Usa como `track` un identificador estable.
+- Usa los tipos del contrato generado o un tipo concreto. Si el valor es desconocido, acepta `unknown` y valida su forma antes de usarlo.
+
+~~~html sidebar.html
+@for (item of items(); track item.path) {
+  <a [routerLink]="'/' + item.path" class="rounded-2xl px-4 py-3 text-muted">
+    {{ item.label }}
+  </a>
+}
+~~~
+
+## Alcance y estilos
+
+Usa `src/components/` para piezas globales como las alertas. Usa `src/pages/components/` para piezas que comparten las áreas, como el menú lateral. Coloca junto a una pantalla sus componentes privados y secciones en `layout/`.
+
+Para los estilos nuevos, usa clases Tailwind y los tokens de color y tipografía definidos en `src/styles.css`. En formularios, separa la etiqueta del campo con una clase como `mb-2 block`.

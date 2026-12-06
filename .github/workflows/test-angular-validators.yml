@@ -1,0 +1,31 @@
+name: Test Erixcel Angular Hooks
+
+on:
+  pull_request:
+    paths:
+      - "plugins/angular-standards/**"
+      - ".github/workflows/test-angular-validators.yml"
+  push:
+    branches: [main]
+    paths:
+      - "plugins/angular-standards/**"
+      - ".github/workflows/test-angular-validators.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install test parsers
+        run: npm install --prefix plugins/angular-standards --no-save --package-lock=false typescript@~5.9 @angular/compiler@^20.3
+      - name: Test Angular hooks
+        run: node --test plugins/angular-standards/tests/*.test.mjs
+      - name: Test generated catalogs
+        run: python3 .github/scripts/test_ia_catalog.py

@@ -29,7 +29,7 @@ jobs:
         run: python3 .github/scripts/test_ia_catalog.py
       - name: Commit catalogs if changed
         run: |
-          git add ia/skills.mdx ia/hooks.mdx ia/nestjs/skills.mdx ia/nestjs/hooks.mdx ia/react/skills.mdx ia/react/hooks.mdx
+          git add ia/skills.mdx ia/hooks.mdx ia/nestjs/skills.mdx ia/nestjs/hooks.mdx ia/react/skills.mdx ia/react/hooks.mdx ia/angular/skills.mdx ia/angular/hooks.mdx
           if git diff --cached --quiet; then
             echo 'Catalogs already up to date.'
             exit 0

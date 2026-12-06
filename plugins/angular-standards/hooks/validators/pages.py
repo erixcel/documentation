@@ -33,12 +33,13 @@ def validate_pages(root, changed):
 def page_roots(root, changed):
     paths = set()
     for name in changed:
-        parts = name.split("/")
-        if len(parts) < 4 or parts[:3] != ["src", "app", "pages"]:
+        # Ignorar marcadores de directorio ('src/app/pages/' y '.../pages/').
+        parts = name.rstrip("/").split("/")
+        if len(parts) < 4 or parts[:3] != ["src", "app", "pages"] or not parts[3]:
             continue
         paths.add("/".join(parts[:4]))
         for i in range(4, len(parts)-1):
-            if parts[i] == "pages" and i+1 < len(parts):
+            if parts[i] == "pages" and parts[i+1]:
                 paths.add("/".join(parts[:i+2]))
     return sorted(p for p in paths if (root / p).is_dir())
 

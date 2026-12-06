@@ -106,7 +106,7 @@ export function validateServices(root, paths) {
     };
     const tokens = new Set();
     const apiNamespaces = new Set();
-    const allowsClient = apiArea.test(path) || path.startsWith('src/app/');
+    const allowsClient = apiArea.test(path) || /^src\/app\/[^/]+\.(?:config|provider)(?:\.[^/]+)?\.ts$/.test(path);
 
     for (const statement of source.statements) {
       if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;

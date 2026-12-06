@@ -187,14 +187,19 @@
                   "desarrollo/angular/src/main",
                   "desarrollo/angular/src/styles",
                   "desarrollo/angular/src/api",
-                  "desarrollo/angular/src/app",
+                  {
+                    "group": "app",
+                    "root": "desarrollo/angular/src/app",
+                    "pages": [
+                      "desarrollo/angular/src/pages"
+                    ]
+                  },
                   "desarrollo/angular/src/components",
                   "desarrollo/angular/src/enums",
                   "desarrollo/angular/src/environments",
                   "desarrollo/angular/src/functions",
                   "desarrollo/angular/src/guards",
                   "desarrollo/angular/src/interfaces",
-                  "desarrollo/angular/src/pages",
                   "desarrollo/angular/src/routes",
                   "desarrollo/angular/src/services"
                 ]

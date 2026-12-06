@@ -5,24 +5,25 @@ export function validateArchitecture(root, changed, files) {
   const issues = [];
   const pages = new Set();
   const currentPaths = Object.keys(files);
-  const checkMain = changed.some(path => path.startsWith('src/pages/'));
+  const appView = path => path.startsWith('src/app/pages/') || path.startsWith('src/app/components/');
+  const checkMain = changed.some(path => appView(path) || path === 'src/app/app.ts' || path === 'src/app/main.html');
 
   for (const path of changed) {
     const parts = path.split('/');
-    if (path.startsWith('src/pages/pages/')) {
+    if (path.startsWith('src/app/pages/')) {
       for (let index = 2; index < parts.length - 2; index += 1) {
         if (parts[index] === 'pages') pages.add(parts.slice(0, index + 2).join('/'));
       }
     }
     if (!Object.hasOwn(files, path)) continue;
 
-    if (path.startsWith('src/modules/') || path.startsWith('src/pages/root/')) {
-      issues.push(path + ': ubica esta pantalla en la funcionalidad admin-* o public-* de src/pages/pages/.');
+    if (path.startsWith('src/modules/') || path.startsWith('src/pages/')) {
+      issues.push(path + ': usa src/app/pages/ para las pantallas y src/app/components/ para los componentes compartidos.');
     }
     if (path.endsWith('.routes.ts') && path !== 'src/app/app.routes.ts') {
       issues.push(path + ': registra las rutas en src/app/app.routes.ts.');
     }
-    if (path.startsWith('src/pages/pages/')) {
+    if (path.startsWith('src/app/pages/')) {
       const contentIndex = parts.findIndex((part, index) =>
         part === 'content' && index >= 4 && index < parts.length - 1 && parts[index - 1] !== 'pages',
       );
@@ -32,8 +33,8 @@ export function validateArchitecture(root, changed, files) {
     }
   }
 
-  if (checkMain && currentPaths.some(path => path.startsWith('src/pages/'))) {
-    for (const path of ['src/pages/main.ts', 'src/pages/main.html', 'src/app/app.routes.ts']) {
+  if (checkMain && currentPaths.some(appView)) {
+    for (const path of ['src/app/app.ts', 'src/app/main.html', 'src/app/app.routes.ts']) {
       if (!existsSync(join(root, path))) issues.push(path + ': falta en la estructura Angular.');
     }
   }
@@ -41,7 +42,7 @@ export function validateArchitecture(root, changed, files) {
   for (const base of pages) {
     if (!currentPaths.some(path => path.startsWith(base + '/'))) continue;
     const name = base.split('/').at(-1);
-    const topLevel = base === 'src/pages/pages/' + name;
+    const topLevel = base === 'src/app/pages/' + name;
     if (topLevel && !/^(admin|public)-[a-z0-9][a-z0-9-]*$/.test(name)) {
       issues.push(base + ': usa el prefijo admin- o public- según el alcance de esta funcionalidad.');
     }

@@ -5,7 +5,7 @@ Plugin de Codex para la [arquitectura Angular de Erixcel](https://docs.erixcel.c
 | Evento | Hook | Alcance |
 | --- | --- | --- |
 | `UserPromptSubmit` | Detect Changes | Guarda rutas y hashes de los archivos `.ts` y `.html` del frontend identificado. |
-| `Stop` | Architecture Validator | Revisa la estructura de `src/pages/`, los layouts y la ubicación del árbol de rutas. |
+| `Stop` | Architecture Validator | Revisa la estructura de `src/app/pages/`, los layouts y la ubicación del árbol de rutas. |
 | `Stop` | Template & Type Validator | Revisa `*ngIf`, `*ngFor` y tipos `any` en código propio. |
 | `Stop` | API Service Validator | Revisa la ubicación y nomenclatura de adaptadores e identifica aliases de endpoints. |
 

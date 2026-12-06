@@ -22,7 +22,7 @@ function fixture(t, angular = true) {
   write('package.json', JSON.stringify({ dependencies: angular ? { '@angular/core': '^20.3.0' } : { react: '^19.0.0' } }));
   write('angular.json', '{}');
   write('src/app/app.ts', 'export class App {}');
-  write('src/app/main.html', '<router-outlet />');
+  write('src/app/app.html', '<router-outlet />');
   write('src/app/app.routes.ts', 'export const routes = [];');
   symlinkSync(deps, join(cwd, 'node_modules'), 'dir');
 
@@ -104,11 +104,11 @@ test('uses Angular and TypeScript ASTs for external and inline templates', t => 
   fx.write('src/api/backend.api.ts', 'export type Generated = any;');
   fx.write('src/legacy.ts', 'export type Old = any;');
   assert.deepEqual(fx.call('snapshot', 'UserPromptSubmit'), {});
-  fx.write('src/app/main.html', '<!-- *ngIf hidden -->\n@if (ready) {\n<ul><li *ngFor="let item of items">{{ item }}</li></ul>\n}');
+  fx.write('src/app/app.html', '<!-- *ngIf hidden -->\n@if (ready) {\n<ul><li *ngFor="let item of items">{{ item }}</li></ul>\n}');
   fx.write('src/app/app.ts', "import { Component as Panel } from '@angular/core';\n@Panel({ template: '<div *ngIf=\"ok\"></div>' })\nexport class App { data!: any; label = 'any'; }");
   const result = fx.call('templates', 'Stop');
   assert.equal(result.decision, 'block');
-  assert.match(result.reason, /main\.html:3: usa @for/);
+  assert.match(result.reason, /app\.html:3: usa @for/);
   assert.match(result.reason, /app\.ts:2: usa @if/);
   assert.match(result.reason, /app\.ts:3: .* en lugar de any/);
   assert.doesNotMatch(result.reason, /backend\.api|legacy\.ts/);

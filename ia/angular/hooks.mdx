@@ -6,7 +6,7 @@ sidebarTitle: "Hooks"
 Los siguientes Hooks pertenecen **exclusivamente a Erixcel Angular**.
 No se mezclan con los validadores del otro plugin. Para instalarlos y activarlos, sigue la [guía de Erixcel Angular](/ia/angular).
 
-## Hooks por evento (4)
+## Hooks por evento (13)
 
 ### Antes de comenzar
 
@@ -14,7 +14,7 @@ Evento **`UserPromptSubmit`**: registra el estado inicial de los archivos al env
 
 <Columns cols={1}>
 <Card title="Detect Changes" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/angular-standards/hooks/hooks.json" horizontal>
-Registra rutas y hashes de los archivos TypeScript y HTML antes del turno.
+Registra rutas y hashes de archivos Angular antes del turno.
 </Card>
 </Columns>
 
@@ -25,13 +25,40 @@ Evento **`Stop`**: revisa los archivos modificados cuando Codex termina.
 
 <Columns cols={1}>
 <Card title="Architecture Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/angular-standards/hooks/hooks.json" horizontal>
-Comprueba las carpetas de páginas, los layouts de área y el archivo central de rutas.
+Comprueba src/app, ubicación de vistas y árbol central de rutas.
+</Card>
+<Card title="Page Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/angular-standards/hooks/hooks.json" horizontal>
+Exige nombre.ts + nombre.html por página y contratos fuera del componente.
+</Card>
+<Card title="Layout Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/angular-standards/hooks/hooks.json" horizontal>
+Valida secciones layout internas sin pages/ ni rutas propias.
+</Card>
+<Card title="Component Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/angular-standards/hooks/hooks.json" horizontal>
+Una clase @Component por archivo, sin types ni interfaces independientes.
+</Card>
+<Card title="Service Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/angular-standards/hooks/hooks.json" horizontal>
+Clase @Injectable única, sufijos .service.ts y acceso a API mediante Services.
+</Card>
+<Card title="Function Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/angular-standards/hooks/hooks.json" horizontal>
+Archivos .function.ts con funciones, sin clases ni declaraciones ajenas.
+</Card>
+<Card title="Interface Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/angular-standards/hooks/hooks.json" horizontal>
+Solo types e interfaces en archivos .interface.ts y ámbitos permitidos.
+</Card>
+<Card title="Enum Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/angular-standards/hooks/hooks.json" horizontal>
+Enums independientes en *.enum.ts y nivel mínimo compartido.
+</Card>
+<Card title="Guard Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/angular-standards/hooks/hooks.json" horizontal>
+Guards *.guard.ts sin contratos integrados, funcionales o de clase.
+</Card>
+<Card title="Route Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/angular-standards/hooks/hooks.json" horizontal>
+app.routes.ts centralizado y helpers *.route.ts.
 </Card>
 <Card title="Template &amp; Type Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/angular-standards/hooks/hooks.json" horizontal>
-Comprueba el control de flujo de las plantillas y los tipos any del código propio.
+AST Angular: @if, @for y ausencia de any en código propio.
 </Card>
-<Card title="API Service Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/angular-standards/hooks/hooks.json" horizontal>
-Revisa la ubicación de los servicios de API y los métodos explícitos de endpoints.
+<Card title="Style Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/angular-standards/hooks/hooks.json" horizontal>
+Verifica src/styles.css, integración Tailwind y ausencia de secretos.
 </Card>
 </Columns>
 

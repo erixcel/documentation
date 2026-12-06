@@ -3,18 +3,6 @@ import re
 from common.discovery import files_in, source
 from analyzers.ast import ast_check
 
-def page_roots(root, changed):
-    paths = set()
-    for name in changed:
-        parts = name.split("/")
-        if len(parts) < 4 or parts[:3] != ["src", "app", "pages"]:
-            continue
-        paths.add("/".join(parts[:4]))
-        for i in range(4, len(parts)-1):
-            if parts[i] == "pages" and i+1 < len(parts):
-                paths.add("/".join(parts[:i+2]))
-    return sorted(p for p in paths if (root / p).is_dir())
-
 def validate_pages(root, changed):
     issues = []
     bases = page_roots(root, changed)
@@ -41,6 +29,18 @@ def validate_pages(root, changed):
     views = [rel + "/" + (root / rel).name + ".ts" for rel in bases]
     issues.extend(_validate_page_declarations(root, views))
     return issues
+
+def page_roots(root, changed):
+    paths = set()
+    for name in changed:
+        parts = name.split("/")
+        if len(parts) < 4 or parts[:3] != ["src", "app", "pages"]:
+            continue
+        paths.add("/".join(parts[:4]))
+        for i in range(4, len(parts)-1):
+            if parts[i] == "pages" and i+1 < len(parts):
+                paths.add("/".join(parts[:i+2]))
+    return sorted(p for p in paths if (root / p).is_dir())
 
 def _validate_page_component(folder, rel, stem):
     return [rel + "/" + stem + ".ts: falta el componente de la página."] if not (folder / (stem + ".ts")).is_file() else []

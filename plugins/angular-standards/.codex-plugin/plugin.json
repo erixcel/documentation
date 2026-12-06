@@ -1,6 +1,6 @@
 {
   "name": "angular-standards",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Skills y Hooks para la arquitectura de Angular de Erixcel.",
   "skills": "./skills/",
   "interface": {

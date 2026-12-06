@@ -1,0 +1,17 @@
+---
+title: "Interfaces de frontend en Angular"
+sidebarTitle: "interfaces"
+description: "Organiza los contratos TypeScript que comparten componentes y servicios, como los datos de alertas y toasts, en archivos con sufijo .interface.ts."
+keywords: [Angular, interfaces, TypeScript, tipos]
+---
+
+Usa `src/interfaces/` para contratos del frontend compartidos por varias piezas. Nombra cada archivo con el sufijo `.interface.ts`. Por ejemplo, usa `alert.interface.ts` para los datos de una alerta y `toast.interface.ts` para los de un toast.
+
+~~~typescript toast.interface.ts
+export interface ToastMessage {
+  id: number;
+  message: string;
+}
+~~~
+
+Define los campos que utilizan el servicio y los componentes que muestran el mensaje. Si necesitas el tipo de una respuesta HTTP, impórtalo desde [src/api](/desarrollo/angular/src/api).

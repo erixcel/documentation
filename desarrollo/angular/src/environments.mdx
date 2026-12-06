@@ -1,0 +1,25 @@
+---
+title: "Configuración por entorno en Angular"
+sidebarTitle: "environments"
+description: "Declara la configuración de navegador para desarrollo y producción y selecciona la variante con la configuración de compilación de Angular."
+keywords: [Angular, environments, producción, desarrollo]
+---
+
+Usa `src/environments/` para centralizar los valores de configuración del navegador, como la URL base del backend. `environment.ts` y `environment.development.ts` pueden exportar un objeto `environment` con los mismos campos. Los consumidores importan `environment.ts` mediante la ruta configurada por el proyecto.
+
+Para seleccionar otro archivo en una compilación, declara el reemplazo en la configuración correspondiente de `angular.json`. Este es un ejemplo del bloque de desarrollo:
+
+~~~json angular.json
+{
+  "development": {
+    "fileReplacements": [
+      {
+        "replace": "src/environments/environment.ts",
+        "with": "src/environments/environment.development.ts"
+      }
+    ]
+  }
+}
+~~~
+
+Conserva en el frontend valores aptos para llegar al navegador. Centraliza su lectura en la configuración de entorno para reutilizarla en los providers.

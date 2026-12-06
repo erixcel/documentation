@@ -1,6 +1,6 @@
 ---
 title: "Componentes y plantillas de Angular"
-sidebarTitle: "Componentes"
+sidebarTitle: "components"
 description: "Define componentes standalone, elige el alcance de cada pieza, usa signals y escribe plantillas Angular con control de flujo moderno y estilos Tailwind."
 keywords: [Angular, standalone, signals, Tailwind]
 ---
@@ -24,6 +24,8 @@ Construye la pantalla con componentes standalone. Coloca en cada área las pieza
 
 ## Alcance y estilos
 
-Usa `src/components/` para piezas globales como las alertas. Usa `src/pages/components/` para piezas que comparten las áreas, como el menú lateral. Coloca junto a una pantalla sus componentes privados y secciones en `layout/`.
+Organiza en carpetas los componentes que usa todo el frontend. Por ejemplo, `src/components/toast/toast.ts` y `toast.html` muestran avisos, `alert/` reúne el componente de alertas y un modal de uso global puede vivir en `src/components/modal/`.
+
+Usa `src/pages/components/` para piezas compartidas por las páginas y layouts del panel, como el menú lateral. Si el componente se reutiliza entre subpáginas de una sola área, ubícalo en el `components/` de esa área. Para una sección exclusiva de una vista, usa el `layout/` de esa página.
 
 Para los estilos nuevos, usa clases Tailwind y los tokens de color y tipografía definidos en `src/styles.css`. En formularios, separa la etiqueta del campo con una clase como `mb-2 block`.

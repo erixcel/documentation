@@ -1,97 +1,74 @@
 ---
 title: "Estructura de Angular"
-description: "Organiza un frontend Angular por áreas, centraliza la navegación y separa los servicios que consumen la API de los componentes y la lógica de presentación."
+description: "Organiza Angular con pantallas admin-* y public-*, rutas centralizadas, componentes por alcance y servicios para consumir el cliente de API generado."
 keywords: [Angular, arquitectura, TypeScript]
 ---
 
-Usa esta estructura para organizar un frontend Angular con la convención de Erixcel. El ejemplo toma como referencia Angular 20 y las áreas Backoffice, Consultor y Pyme de Hubsme. Usa los nombres de área de tu proyecto.
+Organiza el frontend por responsabilidades. En el menú **src**, abre el nombre de cada carpeta o archivo para ver qué contiene y cuándo usarlo.
 
 ~~~text
-src/
-├── main.ts                         # Arranque del navegador
-├── main.server.ts                  # Arranque del servidor cuando hay SSR
-├── app/
-│   ├── app.config.ts
-│   └── app.routes.ts               # Árbol de rutas de la aplicación
-├── pages/
-│   ├── main.ts                     # Componente raíz
-│   ├── main.html
-│   ├── components/                 # Menú y componentes comunes de las áreas
-│   ├── pages/
-│   │   ├── backoffice/
-│   │   │   ├── backoffice.ts
-│   │   │   ├── backoffice.html
-│   │   │   └── pages/
-│   │   ├── consultant/
-│   │   │   ├── consultant.ts
-│   │   │   ├── consultant.html
-│   │   │   └── pages/
-│   │   └── pyme/
-│   │       ├── pyme.ts
-│   │       ├── pyme.html
-│   │       └── pages/
-│   └── root/                       # Landing, autenticación y páginas legales
-├── components/                     # Componentes globales, como alertas y toasts
-├── enums/
-├── environments/
-├── functions/
-├── guards/
-├── interfaces/
-├── routes/
-│   └── path.route.ts               # Constantes y helpers de URL
-├── api/
-│   └── backend.api.ts              # Contrato y cliente generados
-├── services/
-│   ├── api-backoffice/
-│   ├── api-consultant/
-│   ├── api-public/
-│   └── api-pyme/
-└── styles.css
+frontend/
+├── public/
+└── src/
+    ├── main.ts
+    ├── styles.css
+    ├── api/
+    │   └── backend.api.ts
+    ├── app/
+    │   ├── app.config.ts
+    │   └── app.routes.ts
+    ├── components/
+    ├── enums/
+    ├── environments/
+    ├── functions/
+    ├── guards/
+    ├── interfaces/
+    ├── pages/
+    │   ├── main.ts
+    │   ├── main.html
+    │   ├── components/
+    │   └── pages/
+    │       ├── admin-backoffice/
+    │       ├── admin-consultant/
+    │       ├── admin-pyme/
+    │       ├── public-auth/
+    │       ├── public-data-deletion/
+    │       ├── public-landing/
+    │       └── public-meeting-access/
+    ├── routes/
+    │   └── path.route.ts
+    └── services/
+        ├── api-backoffice/
+        ├── api-consultant/
+        ├── api-public/
+        └── api-pyme/
 ~~~
 
-## Qué va en cada carpeta
+## Dónde va cada archivo
 
-| Carpeta | Para qué sirve | Ejemplo |
+| Ruta | Para qué sirve | Ejemplo |
 | --- | --- | --- |
-| `app/` | Configura Angular y registra sus providers y rutas. | `app.config.ts` conecta el router y `app.routes.ts` define el árbol de navegación. |
-| `pages/` | Contiene el componente principal y el árbol de pantallas. | `pages/main.html` monta el `router-outlet` principal. |
-| `pages/pages/` | Aloja los layouts y pantallas de las áreas. | `backoffice/backoffice.html` monta su menú y `backoffice/pages/` contiene sus vistas. |
-| `pages/root/` | Aloja las pantallas de entrada directamente por funcionalidad. | `landing/`, `auth/sign-in/` y `policy-privacy/`. |
-| `pages/components/` | Reúne piezas que usan varios layouts o pantallas del panel. | `sidebar/` recibe las opciones de menú de cada área. |
-| `components/` | Reúne piezas disponibles para toda la aplicación. | `toast/` y `alert/` muestran avisos. |
-| `guards/` | Controla el acceso a rutas y decide a dónde redirigir. | `auth.guard.ts` protege rutas que requieren una sesión. |
-| `routes/` | Conserva los segmentos y las utilidades para construir URLs. | `path.route.ts` exporta `PATH` y `buildPath`. |
-| `api/` | Guarda los tipos y el cliente generados desde el backend. | `backend.api.ts` expone los contratos usados por los servicios. |
-| `services/` | Agrupa adaptadores de endpoints por área y utilidades con inyección de dependencias. | `api-public/public-consultant.service.ts` consulta el listado público y `theme.service.ts` maneja el tema. |
-| `environments/` | Expone la configuración que usa el frontend al ejecutarse. | `environment.ts` centraliza la URL base del backend. |
-| `functions/` | Agrupa funciones TypeScript reutilizables. | `date.function.ts` contiene utilidades de fecha. |
-| `interfaces/` | Guarda contratos de TypeScript que comparten varias piezas del frontend. | `toast.interface.ts` describe los datos de un aviso. |
-| `enums/` | Guarda enumeraciones compartidas del frontend. | `service-request-category.enum.ts` representa las categorías de una solicitud. |
+| [public](/desarrollo/angular/public) | Recursos estáticos servidos por URL. | Una imagen de marca. |
+| [src/main.ts](/desarrollo/angular/src/main) | Arranca Angular en el navegador. | `bootstrapApplication(Main, appConfig)`. |
+| [src/styles.css](/desarrollo/angular/src/styles) | Reúne la hoja global y los tokens de Tailwind. | El color usado por `text-primary`. |
+| [src/api](/desarrollo/angular/src/api) | Guarda el cliente y los contratos generados desde el backend. | `backend.api.ts`. |
+| [src/app](/desarrollo/angular/src/app) | Configura providers y registra el árbol de navegación. | `app.config.ts` y `app.routes.ts`. |
+| [src/components](/desarrollo/angular/src/components) | Aloja componentes reutilizables en toda la aplicación. | Un toast, una alerta o un modal general. |
+| [src/enums](/desarrollo/angular/src/enums) | Guarda enumeraciones compartidas. | Categorías de una solicitud de servicio. |
+| [src/environments](/desarrollo/angular/src/environments) | Expone la configuración del frontend según el entorno. | La URL base de la API. |
+| [src/functions](/desarrollo/angular/src/functions) | Reúne funciones generales de TypeScript. | Formateo de fechas. |
+| [src/guards](/desarrollo/angular/src/guards) | Protege rutas según sesión y rol. | `auth.guard.ts`. |
+| [src/interfaces](/desarrollo/angular/src/interfaces) | Guarda interfaces de frontend que usan varias piezas. | `toast.interface.ts` y `alert.interface.ts`. |
+| [src/pages](/desarrollo/angular/src/pages) | Organiza pantallas, layouts y componentes por alcance. | `admin-backoffice/pages/consultant-payouts/`. |
+| [src/routes](/desarrollo/angular/src/routes) | Guarda segmentos y utilidades para construir URLs. | `path.route.ts`. |
+| [src/services](/desarrollo/angular/src/services) | Guarda servicios generales y adaptadores de API agrupados por área. | `theme.service.ts` y `api-public/public-consultant.service.ts`. |
 
-`src/main.ts` arranca Angular y `src/styles.css` concentra Tailwind y los tokens de diseño. Usa `public/`, en la raíz del proyecto, para recursos estáticos servidos directamente. Crea cada carpeta cuando tengas archivos que poner en ella.
+## Ejemplo de una pantalla
 
-## Ejemplo al agregar una pantalla
+**Pagos a consultores** tiene su propia URL y vive dentro de las subpáginas de Backoffice. Su formulario de pago y su desglose de comisiones pertenecen a esa misma vista y van en su carpeta `layout/`. Registra la URL en `app.routes.ts` y agrega el enlace al menú en `admin-backoffice.ts`.
 
-Si agregas **Pagos a consultores** a Backoffice, coloca la pantalla junto a las demás vistas de Backoffice. Registra su URL en `app/app.routes.ts` y agrega el enlace al menú de `backoffice.ts`. La pantalla puede reutilizar un modal o la paginación del panel y consumir el adaptador que corresponde en `services/api-backoffice/`.
-
-<Columns cols={2}>
-  <Card title="Páginas" icon="layers" href="/desarrollo/angular/src/pages">
-    Ubica pantallas, layouts y el menú según sus consumidores.
-  </Card>
-  <Card title="Rutas" icon="route" href="/desarrollo/angular/src/routes">
-    Centraliza la navegación y registra los guards de cada área.
-  </Card>
-  <Card title="Componentes" icon="blocks" href="/desarrollo/angular/src/components">
-    Usa plantillas modernas, signals y Tailwind con los tokens del proyecto.
-  </Card>
-  <Card title="Servicios" icon="plug" href="/desarrollo/angular/src/services">
-    Consume las operaciones del backend desde servicios explícitos y tipados.
-  </Card>
-  <Card title="API generada" icon="code" href="/desarrollo/angular/src/api">
-    Ubica el cliente y sincroniza los contratos del backend.
-  </Card>
-</Columns>
+Si una pieza se reutiliza en varias subpáginas, súbela a `components/` de su área. El menú lateral vive en `src/pages/components/` porque lo usan varios layouts.
 
 ## Validación con Codex
 
-[Erixcel Angular](/ia/angular) incluye skills que consultan las guías publicadas como referencia para cada tarea y Hooks de validación. Los Hooks de `Stop` revisan las rutas y hashes que cambiaron desde `UserPromptSubmit`. Los chequeos de tipos y plantillas usan las dependencias instaladas del frontend. Valida el comportamiento con el build y las pruebas del proyecto.
+[Erixcel Angular](/ia/angular) incluye skills que consultan estas guías y Hooks que revisan la estructura, las plantillas, los tipos y los servicios. Completa la revisión con el build y las pruebas del frontend.

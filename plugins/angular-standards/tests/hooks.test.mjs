@@ -43,22 +43,46 @@ test('detects Angular below a workspace and validates changed paths only', t => 
   fx.write('src/modules/legacy.ts', 'export class Legacy {}');
   assert.deepEqual(fx.call('snapshot', 'UserPromptSubmit', { cwd: fx.base }), {});
   assert.deepEqual(fx.call('architecture', 'Stop'), {});
-  fx.write('src/pages/pages/pyme/pages/support/support.routes.ts', 'export const routes = [];');
+  fx.write('src/pages/pages/admin-pyme/pages/support/support.routes.ts', 'export const routes = [];');
   const failure = fx.call('architecture', 'Stop');
   assert.equal(failure.decision, 'block');
   assert.match(failure.reason, /support\.routes\.ts/);
-  assert.match(failure.reason, /pyme\/pyme\.html/);
+  assert.match(failure.reason, /admin-pyme\/admin-pyme\.html/);
   assert.doesNotMatch(failure.reason, /legacy\.ts/);
 
   const retry = fx.call('architecture', 'Stop', { stop_hook_active: true });
   assert.equal(retry.decision, undefined);
   assert.equal(retry.systemMessage, failure.reason);
 
-  fx.write('src/pages/pages/pyme/pyme.ts', 'export class Pyme {}');
-  fx.write('src/pages/pages/pyme/pyme.html', '<!-- <router-outlet /> -->');
-  rmSync(join(fx.cwd, 'src/pages/pages/pyme/pages/support/support.routes.ts'));
+  fx.write('src/pages/pages/admin-pyme/admin-pyme.ts', 'export class Pyme {}');
+  fx.write('src/pages/pages/admin-pyme/admin-pyme.html', '<!-- <router-outlet /> -->');
+  rmSync(join(fx.cwd, 'src/pages/pages/admin-pyme/pages/support/support.routes.ts'));
   assert.match(fx.call('architecture', 'Stop').reason, /incluye un router-outlet/);
-  fx.write('src/pages/pages/pyme/pyme.html', '<router-outlet />');
+  fx.write('src/pages/pages/admin-pyme/admin-pyme.html', '<router-outlet />');
+  assert.deepEqual(fx.call('architecture', 'Stop'), {});
+});
+
+test('accepts standalone public pages and enforces the pairs and location of child views', t => {
+  const fx = fixture(t);
+  fx.call('snapshot', 'UserPromptSubmit');
+  fx.write('src/pages/pages/public-landing/public-landing.ts', 'export class Landing {}');
+  fx.write('src/pages/pages/public-landing/public-landing.html', '<h1>Hola</h1>');
+  assert.deepEqual(fx.call('architecture', 'Stop'), {});
+
+  fx.write('src/pages/root/privacy/privacy.ts', 'export class Privacy {}');
+  const child = 'src/pages/pages/public-landing/pages/details';
+  fx.write(child + '/details.ts', 'export class Details {}');
+  const invalid = fx.call('architecture', 'Stop');
+  assert.match(invalid.reason, /src\/pages\/root\/privacy/);
+  assert.match(invalid.reason, /details\.html/);
+  const area = 'src/pages/pages/landing';
+  fx.write(area + '/landing.ts', 'export class Landing {}');
+  fx.write(area + '/landing.html', '<h1>Hola</h1>');
+  assert.match(fx.call('architecture', 'Stop').reason, /prefijo admin- o public-/);
+
+  rmSync(join(fx.cwd, 'src/pages/root/privacy/privacy.ts'));
+  rmSync(join(fx.cwd, area), { recursive: true });
+  fx.write(child + '/details.html', '<p>Detalle</p>');
   assert.deepEqual(fx.call('architecture', 'Stop'), {});
 });
 
@@ -91,13 +115,13 @@ test('uses Angular and TypeScript ASTs for external and inline templates', t => 
 test('checks generated client use and explicit service methods', t => {
   const fx = fixture(t);
   fx.call('snapshot', 'UserPromptSubmit');
-  fx.write('src/pages/root/landing/landing.ts', "import * as generated from 'api/backend.api';\nexport const api = inject(generated.Api);");
+  fx.write('src/pages/pages/public-landing/public-landing.ts', "import * as generated from 'api/backend.api';\nexport const api = inject(generated.Api);");
   const path = 'src/services/api-public/public-data.ts';
   fx.write(path, "import { Api as Backend } from 'api/backend.api';\nexport class PublicData { api = inject(Backend); readonly list = this.api.catalog.findAll; }");
   const wrongFile = fx.call('services', 'Stop');
-  assert.match(wrongFile.reason, /landing\.ts:2:/);
+  assert.match(wrongFile.reason, /public-landing\.ts:2:/);
   assert.match(wrongFile.reason, /public-data\.ts:1: usa el sufijo/);
-  fx.write('src/pages/root/landing/landing.ts', "import type { ApiResponse } from 'api/backend.api';\nexport type Item = ApiResponse<'catalog', 'findAll'>;");
+  fx.write('src/pages/pages/public-landing/public-landing.ts', "import type { ApiResponse } from 'api/backend.api';\nexport type Item = ApiResponse<'catalog', 'findAll'>;");
   fx.write('src/services/api-public/public-data.service.ts', readFileSync(join(fx.cwd, path), 'utf8'));
   rmSync(join(fx.cwd, path));
   assert.match(fx.call('services', 'Stop').reason, /public-data\.service\.ts:2: declara un método explícito/);

@@ -5,16 +5,6 @@ from common.discovery import files_in, source
 from analyzers.ast import ast_check
 from analyzers.imports import validate_resource_scopes
 
-def _component_files(root, changed):
-    result = []
-    for name in files_in(root, changed):
-        parts = PurePosixPath(name).parts
-        if "components" not in parts or name.endswith((".service.ts", ".guard.ts", ".function.ts", ".interface.ts", ".enum.ts")):
-            continue
-        if re.search(r"@\s*Component\s*\(", source(root, name)):
-            result.append(name)
-    return result
-
 def validate_components(root, changed):
     files = _component_files(root, changed)
 
@@ -27,6 +17,16 @@ def validate_components(root, changed):
     # Regla 3: Los componentes privados de páginas no pueden cruzar ámbitos.
     issues.extend(_validate_component_scopes(root, changed))
     return issues
+
+def _component_files(root, changed):
+    result = []
+    for name in files_in(root, changed):
+        parts = PurePosixPath(name).parts
+        if "components" not in parts or name.endswith((".service.ts", ".guard.ts", ".function.ts", ".interface.ts", ".enum.ts")):
+            continue
+        if re.search(r"@\s*Component\s*\(", source(root, name)):
+            result.append(name)
+    return result
 
 def _validate_component_names(files):
     issues = []

@@ -134,14 +134,12 @@ def _controller_is_webhook(path, method, statement):
 
 def _controller_is_http_ack(statement):
     """Admite solo una llamada HTTP de respuesta, con código 100-599."""
-    value = " ".join(statement)
+    # El lexer tokeniza los dígitos por separado: 200 -> ["2", "0", "0"].
+    value = "".join(statement)
     status = r"[1-5][0-9][0-9]"
     return bool(
-        re.fullmatch(rf"res\s*\.\s*sendStatus\s*\(\s*{status}\s*\)", value)
-        or re.fullmatch(
-            rf"res\s*\.\s*status\s*\(\s*{status}\s*\)\s*\.\s*(?:send|end)\s*\(\s*\)",
-            value,
-        )
+        re.fullmatch(rf"res\.sendStatus\({status}\)", value)
+        or re.fullmatch(rf"res\.status\({status}\)\.(?:send|end)\(\)", value)
     )
 
 def _validate_controller_business_logic(endpoints):

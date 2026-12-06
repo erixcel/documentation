@@ -99,6 +99,8 @@ export function validateServices(root, paths) {
 
   for (const path of paths) {
     if (!path.endsWith('.ts') || path === generated || /\.(?:spec|test|d)\.ts$/.test(path)) continue;
+    // Contratos y utilidades dentro de un área API no son Services.
+    if (/\/(?:interfaces|functions|enums|components|guards|layout|hooks|stores)\//.test(path)) continue;
     const source = ts.createSourceFile(path, readFileSync(join(root, path), 'utf8'), ts.ScriptTarget.Latest, true);
     const report = (node, message) => {
       const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;

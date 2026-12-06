@@ -78,3 +78,27 @@ Si una pieza se reutiliza en varias subpáginas, súbela a `components/` de su �
 ## Validación con Codex
 
 [Erixcel Angular](/ia/angular) incluye skills que consultan estas guías y Hooks que revisan la estructura, las plantillas, los tipos y los servicios. Completa la revisión con el build y las pruebas del frontend.
+
+
+## Contratos separados y sufijos obligatorios
+
+La estructura de **Erixcel Angular** mantiene el formato de Angular 20: cada componente o pantalla usa un archivo de clase `nombre.ts` y su plantilla `nombre.html`. No impongas `*.component.ts` ni `*.page.ts` en este proyecto. Las demás responsabilidades se nombran explícitamente:
+
+| Recurso | Carpeta | Sufijo |
+| --- | --- | --- |
+| Página | `src/app/pages/<área>/...` | `<nombre>.ts` + `<nombre>.html` |
+| Layout interno | `<página>/layout/<sección>/` | `<sección>.ts` + `<sección>.html` |
+| Componente | `components/<nombre>/` | `<nombre>.ts`; plantilla HTML cuando corresponda |
+| Servicio | `services/` (global o local) | `*.service.ts` |
+| Provider de API | `services/` o `src/app/` | `*.provider.ts` o configuración existente |
+| Función | `functions/` | `*.function.ts` |
+| Contrato `type` o `interface` | `interfaces/` | `*.interface.ts` |
+| Enum | `enums/` | `*.enum.ts` |
+| Guard | `guards/` | `*.guard.ts` |
+| Helper de rutas | `src/routes/` | `*.route.ts` |
+
+Un archivo de componente o `*.service.ts` debe declarar **una sola clase exportada**, más sus imports y decorador Angular. No añadas `type`, `interface`, `enum`, `const` ni funciones sueltas al nivel superior: extrae contratos a `interfaces/`, enums a `enums/` y funciones reutilizables a `functions/`. **Las propiedades, signals, variables locales, anotaciones de tipos, genéricos e `import type` sí se permiten** dentro de la clase y sus métodos. Los guards funcionales (`CanActivateFn`) pueden exportar funciones o constantes, sin declarar sus propios contratos.
+
+Cada recurso debe vivir en el **ancestro común más cercano de todos sus consumidores**. Si solo se usa en Dashboard de Consultor, conserva sus contratos en `src/app/pages/admin-consultant/pages/dashboard/interfaces/`. Si varias subpáginas de Consultor los comparten, súbelos a `src/app/pages/admin-consultant/interfaces/`; si los utilizan distintas áreas, ubícalos en `src/app/` o en la carpeta global definida por la documentación de ese recurso. No dupliques recursos ni utilices `index.ts` para reexportar contratos privados. Los validadores comprueban imports resolubles de forma estática; no pueden inferir usos dinámicos.
+
+El plugin verifica estas reglas mediante Hooks separados para arquitectura, páginas, layouts, componentes, servicios, funciones, interfaces, enums, guards, rutas, plantillas y estilos. Las Skills instruyen a Codex antes de crear archivos. Los Hooks solo informan de errores y no modifican el frontend.

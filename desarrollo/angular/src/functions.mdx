@@ -8,3 +8,10 @@ keywords: [Angular, functions, utilidades, TypeScript]
 Usa `src/app/functions/` para funciones TypeScript que comparten las pantallas, los componentes o los servicios. En Hubsme, el alias `@function/*` apunta a esa carpeta. Organiza las funciones por tema, como `date.function.ts` para fechas y `phone.function.ts` para números de contacto.
 
 Por ejemplo, varias páginas pueden mostrar una fecha en la zona horaria del producto con la misma función. Pasa el valor y las opciones como argumentos. Usa un [servicio](/desarrollo/angular/src/services) cuando la operación necesite estado compartido, inyección de dependencias o acceso a un endpoint.
+
+
+## Reglas de Erixcel Angular
+
+Una función reutilizable se escribe como función TypeScript exportada en `*.function.ts`, con imports y funciones como únicas declaraciones superiores. No conviertas utilidades en clases ni declares aliases `type`, interfaces, enums o constantes externas. Las funciones propias de un solo componente pueden implementarse como métodos de su clase.
+
+Si la utilizan solo una página o layout, ubícala en su `functions/`; si la comparten varias subpáginas, súbela al `functions/` de su área; si la utilizan varias áreas de la aplicación, a `src/app/functions/`. No uses la antigua carpeta global `src/functions/` ni duplicados o reexports privados.

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SPECS = {
     "nestjs": {"label": "NestJS", "plugin": "nestjs-standards", "skills": 9, "hooks": 12},
     "react": {"label": "React", "plugin": "react-standards", "skills": 15, "hooks": 13},
-    "angular": {"label": "Angular", "plugin": "angular-standards", "skills": 5, "hooks": 4},
+    "angular": {"label": "Angular", "plugin": "angular-standards", "skills": 12, "hooks": 13},
 }
 
 

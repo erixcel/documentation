@@ -58,3 +58,30 @@ src/app/
 Imagina una pantalla de informes con cuatro pestañas que comparten la misma URL. Puedes separar sus componentes en `layout/section-1/`, `layout/section-2/`, `layout/section-3/` y `layout/section-4/`. Usa nombres que describan la tarea, como `layout/resumen/` y `layout/exportaciones/`. La vista padre sigue controlando la pestaña seleccionada. Cuando una sección necesite su propia URL, conviértela en una subpágina bajo `pages/`.
 
 Coloca en `src/app/components/` las piezas que comparten varias áreas, como el menú lateral. Mantén los nombres de carpetas independientes de las URLs que registras en [app.routes.ts](/desarrollo/angular/src/routes).
+
+
+## Contratos de página y alcance mínimo
+
+Cada página (principal o anidada) conserva sus archivos `nombre.ts` y `nombre.html`. El archivo TypeScript contiene **solo la clase `@Component` exportada y sus imports**; no agregues `type`, `interface`, `enum`, constantes ni funciones auxiliares independientes.
+
+Por ejemplo, el dashboard de Consultor puede necesitar `TaskSlice`, `AxisChartOptions` y `DonutChartOptions`. No los declares encima de `export class Dashboard` en `dashboard.ts`; ubícalos en el archivo de contratos `interfaces/dashboard-charts.interface.ts` y utiliza `import type` desde el componente:
+
+~~~text
+src/app/pages/admin-consultant/pages/dashboard/
+├── dashboard.ts
+├── dashboard.html
+├── interfaces/
+│   └── dashboard-charts.interface.ts
+├── functions/                         # Solo si se necesitan
+│   └── format-chart.function.ts
+└── layout/                            # Solo para secciones sustanciales
+    └── summary/
+        ├── summary.ts
+        └── summary.html
+~~~
+
+Un archivo `*.interface.ts` puede contener varias declaraciones `type` o `interface` relacionadas. No conviertas cada tipo en una clase ni elimines sus propiedades para satisfacer un validador. Las anotaciones y los tipos importados siguen siendo válidos dentro de `dashboard.ts`.
+
+Aplica el **ancestro común más cercano** a `functions/`, `interfaces/`, `enums/`, `components/`, `services/` y `guards/`: un recurso utilizado solo por dashboard se queda ahí; uno compartido por dashboard y support se mueve al nivel `admin-consultant`; uno compartido entre áreas se ubica en el nivel compartido más bajo. Actualiza los imports, no dupliques archivos y no reexportes recursos privados mediante `index.ts`.
+
+La carpeta `layout/` divide la **misma página y URL** en secciones: nunca puede contener `pages/`. Consulta [la guía detallada de layouts](/desarrollo/angular/src/layouts). Cada sección mantiene su propia pareja `.ts`/`.html`; no es una ruta nueva.

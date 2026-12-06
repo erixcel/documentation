@@ -29,3 +29,12 @@ En Hubsme, `src/components/` contiene `alert/` y `toast/`. Ambos se montan desde
 Usa [src/app/components](/desarrollo/angular/src/app#componentes-compartidos) para componentes que usan varias pantallas, como el menú lateral, `modal-form/`, `diagnostic-report/` y `phone-input/`. Si el componente se reutiliza entre subpáginas de una sola área, ubícalo en el `components/` de esa área. Para una sección exclusiva de una vista, usa el `layout/` de esa página.
 
 Para los estilos nuevos, usa clases Tailwind y los tokens de color y tipografía definidos en `src/styles.css`. En formularios, separa la etiqueta del campo con una clase como `mb-2 block`.
+
+
+## Restricciones de un archivo de componente
+
+Un componente standalone de Erixcel Angular usa la pareja `nombre.ts`/`nombre.html` cuando tiene plantilla externa (o la plantilla `template` de Angular). El archivo `nombre.ts` declara **exactamente una clase exportada con `@Component`** y sus imports; no coloques `type`, `interface`, `enum`, constantes de módulo, helpers independientes ni otras clases encima o debajo. Los contratos se extraen a `interfaces/*.interface.ts`, las funciones a `functions/*.function.ts` y los enums a `enums/*.enum.ts`, según el ámbito de sus consumidores.
+
+Sí puedes mantener propiedades, `signal`, `computed`, `inject`, getters, métodos, constantes locales y anotaciones dentro de la clase. Los tipos de terceros pueden importarse con `import type`. Un componente de UI sigue siendo un componente; no le apliques la sintaxis `*.component.tsx` de React ni decoradores adicionales de NestJS.
+
+Para piezas privadas de páginas, coloca `components/` dentro de la página o del ancestro común más cercano. Para compartir entre varias áreas, usa `src/app/components/`; los componentes de UI montados globalmente siguen en `src/components/` cuando corresponde.

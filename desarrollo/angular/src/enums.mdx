@@ -8,3 +8,10 @@ keywords: [Angular, enums, TypeScript]
 Usa `src/app/enums/` para enumeraciones que necesitan varias partes de la aplicación. En Hubsme, el alias `@enum/*` apunta a esa carpeta. Nombra el archivo por el dominio y usa el sufijo `.enum.ts`, como `service-request-category.enum.ts` para las categorías de una solicitud, o `consultant-work-modality.enum.ts` para las modalidades de trabajo.
 
 Si los valores forman parte del contrato de la API, usa el tipo generado cuando el cliente ya lo expone. Así los componentes y servicios leen las mismas opciones del backend.
+
+
+## Reglas del Enum Validator
+
+Los enums compartidos entre pantallas viven en `src/app/enums/*.enum.ts` (no en el antiguo `src/enums/`). Un enum usado únicamente por una página puede vivir en `<página>/enums/`. Cada archivo enum contiene imports y declaraciones `enum`, no clases, funciones, types ni interfaces ajenos. Importa los enums generados por el backend cuando existan, evitando duplicar el contrato.
+
+El validador comprueba sufijos, declaraciones mediante TypeScript AST e imports estáticos que crucen ámbitos privados.

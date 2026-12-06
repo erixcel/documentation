@@ -166,18 +166,26 @@ REACT_HOOK_DESCRIPTIONS = {
 
 
 ANGULAR_HOOK_DESCRIPTIONS = {
-    "snapshot": "Registra rutas y hashes de los archivos TypeScript y HTML antes del turno.",
-    "architecture": "Comprueba las carpetas de páginas, los layouts de área y el archivo central de rutas.",
-    "templates": "Comprueba el control de flujo de las plantillas y los tipos any del código propio.",
-    "services": "Revisa la ubicación de los servicios de API y los métodos explícitos de endpoints.",
+    "detect-changes.py": "Registra rutas y hashes de archivos Angular antes del turno.",
+    "validate-architecture.py": "Comprueba src/app, ubicación de vistas y árbol central de rutas.",
+    "validate-pages.py": "Exige nombre.ts + nombre.html por página y contratos fuera del componente.",
+    "validate-layouts.py": "Valida secciones layout internas sin pages/ ni rutas propias.",
+    "validate-components.py": "Una clase @Component por archivo, sin types ni interfaces independientes.",
+    "validate-services.py": "Clase @Injectable única, sufijos .service.ts y acceso a API mediante Services.",
+    "validate-functions.py": "Archivos .function.ts con funciones, sin clases ni declaraciones ajenas.",
+    "validate-interfaces.py": "Solo types e interfaces en archivos .interface.ts y ámbitos permitidos.",
+    "validate-enums.py": "Enums independientes en *.enum.ts y nivel mínimo compartido.",
+    "validate-guards.py": "Guards *.guard.ts sin contratos integrados, funcionales o de clase.",
+    "validate-routes.py": "app.routes.ts centralizado y helpers *.route.ts.",
+    "validate-templates.py": "AST Angular: @if, @for y ausencia de any en código propio.",
+    "validate-styles.py": "Verifica src/styles.css, integración Tailwind y ausencia de secretos."
 }
 
 
 def describe_hook(item):
     filename = hook_filename(item["command"])
     if item["plugin"] == "Erixcel Angular":
-        kind = item["command"].rsplit(maxsplit=1)[-1]
-        return ANGULAR_HOOK_DESCRIPTIONS[kind]
+        return ANGULAR_HOOK_DESCRIPTIONS.get(filename, "Valida convenciones del proyecto Angular.")
     if item.get("plugin") == "Erixcel React":
         return REACT_HOOK_DESCRIPTIONS.get(filename, "Validación de React + Vite.")
     return HOOK_DESCRIPTIONS.get(filename, f'Hook del evento {item["event"]}.')

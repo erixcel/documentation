@@ -1,10 +1,17 @@
 ---
 name: angular-api
-description: "Usar al sincronizar los contratos generados de una API con Angular o al conectar el cliente con la configuración de la aplicación."
+description: "Cliente API generado y contratos OpenAPI."
 ---
 
-# Cliente API de Angular
+# angular-api
 
-Antes de hacer cambios, abre [Cliente API generado](https://docs.erixcel.com/desarrollo/angular/src/api) y usa la versión publicada como fuente de verdad. Si necesitas leer la guía como texto, agrega `.md` a la URL.
+## Fuente de verdad
 
-Aplica la guía al configurar el cliente o actualizar los contratos generados.
+Consulta https://docs.erixcel.com/desarrollo/angular/src/api antes de editar recursos de esta responsabilidad. La guía publicada gobierna las convenciones; no apliques convenciones de React o NestJS a Angular.
+
+## Procedimiento
+
+1. Identifica el recurso, sus imports, consumidores y carpeta de alcance mínimo.
+2. Regenera backend.api.ts desde NestJS; no lo edites manualmente. Usa servicios para llamar endpoints. Revisa los providers de src/app/ y conserva los tipos del cliente.
+3. Si mueves recursos, actualiza imports, proveedores, tests y rutas; no dupliques archivos ni utilices barrels para exponer privados.
+4. Ejecuta el Hook pertinente en modo `--check`, el build Angular y las pruebas existentes. No elimines lógica ni sustituyas tipos por `any` para hacer pasar un validador.

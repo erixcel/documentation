@@ -40,3 +40,8 @@ Usa `buildPath` para generar la ruta completa de un enlace de menú. Usa `getPat
 | `getDefaultRoute(roles)` | Obtiene el destino predeterminado del primer rol recibido. |
 
 Por ejemplo, el registro `[buildPath(PATH.pyme.tasks)]: ['pyme']` limita `pyme/tasks` al rol Pyme. El `userGuard` comprueba el rol del layout mediante `data.role` y consulta `canAccessRoute()` para las reglas de rutas concretas. La tabla se consulta por coincidencia exacta, así que conserva la protección del layout padre para sus subrutas. Consulta [guards](/desarrollo/angular/src/guards) para el flujo de redirección.
+
+
+## Convención de sufijos
+
+Conserva **una única definición de rutas de páginas** en `src/app/app.routes.ts`. Los helpers y constantes reutilizables de URL están en `src/routes/*.route.ts` (por ejemplo, `path.route.ts`). No crees archivos `*.routes.ts` dentro de páginas o subpáginas: sus rutas se agregan al árbol central.

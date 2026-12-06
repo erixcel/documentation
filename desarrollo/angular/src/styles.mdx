@@ -8,3 +8,8 @@ keywords: [Angular, Tailwind, CSS, diseño]
 `src/styles.css` es la hoja global del frontend. Declara ahí la integración con Tailwind y los tokens de color y tipografía que comparten las pantallas.
 
 En las plantillas, usa las clases del proyecto. Por ejemplo, un botón puede usar `bg-primary` para que el color siga el token de marca. Para separar un label de su campo, usa `mb-2 block` dentro del formulario. Consulta los [componentes Angular](/desarrollo/angular/src/components) antes de agregar estilos a una vista.
+
+
+## Style Validator
+
+El Hook comprueba que exista `src/styles.css`, que integre Tailwind y que no incorpore credenciales. No copia automáticamente la restricción de React que prohíbe toda hoja CSS adicional: las hojas de estilo específicas permitidas por Angular y la configuración existente del frontend no se eliminan por este validador. Prioriza utilidades Tailwind en los componentes.

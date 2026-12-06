@@ -193,7 +193,8 @@
                     "pages": [
                       "desarrollo/angular/src/enums",
                       "desarrollo/angular/src/functions",
-                      "desarrollo/angular/src/pages"
+                      "desarrollo/angular/src/pages",
+                      "desarrollo/angular/src/layouts"
                     ]
                   },
                   "desarrollo/angular/src/components",

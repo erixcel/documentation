@@ -1,0 +1,32 @@
+---
+title: "Layouts y secciones de Angular"
+sidebarTitle: "layouts"
+description: "Divide una pantalla Angular grande sin inventar rutas internas ni mezclar contratos en los componentes."
+---
+
+Un **layout** es una sección de la misma página y URL, no una subpágina. La página padre conserva el estado y muestra las secciones; registra una ruta independiente solo cuando la vista necesite su propia URL y muévela a `pages/`.
+
+~~~text
+src/app/pages/admin-consultant/pages/dashboard/
+├── dashboard.ts
+├── dashboard.html
+├── interfaces/
+│   └── dashboard-charts.interface.ts
+└── layout/
+    ├── summary/
+    │   ├── summary.ts
+    │   └── summary.html
+    └── statistics/
+        ├── statistics.ts
+        ├── statistics.html
+        └── functions/
+            └── normalize-chart.function.ts
+~~~
+
+## Reglas obligatorias
+
+1. Cada sección va en `layout/<nombre>/` y tiene `<nombre>.ts` y `<nombre>.html`. La clase `@Component` es única y exportada.
+2. Está **prohibida cualquier carpeta `pages/` dentro de `layout/`**, incluso en niveles profundos.
+3. Los `type`, `interface` y `enum` no se declaran en el `.ts` del componente; extráelos a `interfaces/` o `enums/` según consumidores. Las propiedades, señales, métodos e imports de tipos permanecen permitidos.
+4. No crees recursos ni carpetas opcionales si la sección es sencilla. Los recursos usados por varias secciones suben al ancestro común de la página, sin duplicación ni reexportación privada.
+5. Conserva la plantilla externa, las bindings y el comportamiento durante refactors. Ejecuta los validadores de Pages, Layouts y Components.

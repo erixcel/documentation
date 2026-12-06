@@ -25,7 +25,14 @@ jobs:
           node-version: "24"
       - name: Install test parsers
         run: npm install --prefix plugins/angular-standards --no-save --package-lock=false typescript@~5.9 @angular/compiler@^20.3
-      - name: Test Angular hooks
+      - name: Validate Python and Node syntax
+        run: |
+          python3 -m compileall -q plugins/angular-standards/hooks plugins/angular-standards/tests
+          node --check plugins/angular-standards/hooks/analyzers/typescript-ast.mjs
+          node --check plugins/angular-standards/hooks/analyzers/angular-code.mjs
+      - name: Test Angular validators structure
+        run: python3 -m unittest discover -s plugins/angular-standards/tests -p "test_*.py" -v
+      - name: Test Angular hook integrations
         run: node --test plugins/angular-standards/tests/*.test.mjs
       - name: Test generated catalogs
         run: python3 .github/scripts/test_ia_catalog.py

@@ -43,7 +43,7 @@ El conjunto mínimo de una funcionalidad incluye `*.controller.ts`, `*.service.t
 
 ## Controllers: reglas obligatorias
 
-1. **Métodos de un solo retorno:** cada handler delega directamente al service con `return this.servicio.metodo(...)`; la conversión de rutas numéricas se realiza con pipes (por ejemplo `ParseIntPipe`).
+1. **Métodos de un solo retorno:** cada handler delega directamente al Service mediante `return this.servicio.metodo(...)`. **Excepción para webhooks:** un único acuse HTTP (`res.sendStatus(200)` o `res.status(202).send()`, con código HTTP válido) puede preceder al `return` al Service, sin otras instrucciones. Consulta la [guía de módulos](/desarrollo/nestjs/src/modules-guia) para condiciones, límites y ejemplo. La conversión de rutas numéricas se realiza mediante pipes (por ejemplo `ParseIntPipe`).
 2. **Documentación Swagger completa:** cada endpoint incluye método HTTP, `@ApiOperation` y respuestas `@ApiResponse` de éxito y error (`HttpErrorDto`).
 3. **Orden de decoradores:** método HTTP → `@ApiOperation` → `@ApiParam` (si aplica) → `@ApiResponse` de éxito → `@ApiResponse` de error → `@TraceNode`.
 4. **Trazabilidad obligatoria:** `@TraceNode({ name: 'Acción legible', type: 'controller' })` cierra la lista de decoradores del handler.

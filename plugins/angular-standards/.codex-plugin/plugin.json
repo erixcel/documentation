@@ -1,11 +1,11 @@
 {
   "name": "angular-standards",
-  "version": "0.4.0",
-  "description": "Skills y Hooks para la arquitectura de Angular de Erixcel.",
+  "version": "0.5.0",
+  "description": "Arquitectura Angular: sufijos, contratos aislados, layouts, ámbitos y validadores modulares.",
   "skills": "./skills/",
   "interface": {
     "displayName": "Erixcel Angular",
-    "shortDescription": "5 Skills y 4 Hooks para Angular",
+    "shortDescription": "12 Skills y 13 Hooks para Angular",
     "developerName": "Erixcel",
     "category": "Developer Tools"
   }

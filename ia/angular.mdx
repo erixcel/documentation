@@ -5,7 +5,7 @@ description: "Instala Erixcel Angular y usa sus skills y Hooks para revisar la e
 keywords: [Angular, Codex, skills, hooks]
 ---
 
-**Erixcel Angular** incorpora 5 skills y 4 Hooks para frontends Angular. Es un plugin independiente de Erixcel NestJS y Erixcel React.
+**Erixcel Angular** incorpora 12 Skills y 13 Hooks para frontends Angular. Es un plugin independiente de Erixcel NestJS y Erixcel React.
 
 ## Instalar el plugin
 
@@ -30,20 +30,27 @@ keywords: [Angular, Codex, skills, hooks]
 | `angular-components` | [Componentes y plantillas](/desarrollo/angular/src/components) |
 | `angular-services` | [Servicios y API](/desarrollo/angular/src/services) |
 | `angular-api` | [Cliente API generado](/desarrollo/angular/src/api) |
+| `angular-functions` | [Funciones](/desarrollo/angular/src/functions) |
+| `angular-interfaces` | [Interfaces](/desarrollo/angular/src/interfaces) |
+| `angular-enums` | [Enums](/desarrollo/angular/src/enums) |
+| `angular-guards` | [Guards](/desarrollo/angular/src/guards) |
+| `angular-layouts` | [Layouts](/desarrollo/angular/src/layouts) |
+| `angular-styles` | [Estilos](/desarrollo/angular/src/styles) |
+| `angular-environments` | [Entornos](/desarrollo/angular/src/environments) |
 
 Edita las convenciones en la página correspondiente. La skill conserva la URL y consulta esa guía al aplicarse, así que una edición publicada de la guía se puede usar sin reinstalar el plugin.
 
 ## Qué revisan los Hooks
 
-**Detect Changes** identifica el proyecto Angular y guarda rutas y hashes de archivos TypeScript y HTML. Los validadores de `Stop` revisan los archivos que cambiaron. El primero comprueba la estructura de pantallas y rutas. El segundo revisa el control de flujo de plantillas y el tipado. El tercero revisa los servicios que encapsulan el cliente generado.
+**Detect Changes** identifica el proyecto Angular y guarda rutas y hashes de archivos TypeScript y HTML. Los validadores de `Stop` revisan los archivos que cambiaron. El primero comprueba la estructura de pantallas y rutas. Otros Hooks verifican las páginas, layouts, componentes, sufijos, imports entre áreas, types/interfaces, enums, guards, rutas, estilos y acceso encapsulado a la API mediante análisis TypeScript y Angular.
 
 Abre Codex en el frontend cuando el workspace tenga varios proyectos Angular. Para los chequeos de código, instala las dependencias del frontend, incluido TypeScript y `@angular/compiler`. Consulta la [estructura de Angular](/desarrollo/angular/estructura) y el [modo de validación manual](https://github.com/erixcel/documentation/blob/main/plugins/angular-standards/README.md).
 
 <Columns cols={2}>
-  <Card title="Skills (5)" icon="book-open" href="/ia/angular/skills">
-    Abre las skills para páginas, rutas, componentes, API y servicios.
+  <Card title="Skills (12)" icon="book-open" href="/ia/angular/skills">
+    Skills para páginas, layouts, contratos, enums, funciones, guards, API y más.
   </Card>
-  <Card title="Hooks (4)" icon="shield-check" href="/ia/angular/hooks">
-    Detect Changes y tres validadores de Angular.
+  <Card title="Hooks (13)" icon="shield-check" href="/ia/angular/hooks">
+    Detect Changes y doce validadores de Angular.
   </Card>
 </Columns>

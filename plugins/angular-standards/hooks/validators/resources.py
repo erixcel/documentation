@@ -3,9 +3,21 @@ from pathlib import PurePosixPath
 
 def resource_files(root, changed, segment):
     """Archivos TypeScript modificados en cualquier carpeta con ese nombre."""
-    return sorted(name for name in changed
-                  if name.startswith("src/") and name.endswith(".ts")
-                  and segment in PurePosixPath(name).parts[:-1] and (root / name).is_file())
+    result = []
+    for name in changed:
+        parts = PurePosixPath(name).parts
+        if not (name.startswith("src/") and name.endswith(".ts") and (root / name).is_file()):
+            continue
+        if segment not in parts[:-1]:
+            continue
+        pos = parts.index(segment)
+        # Subcarpetas de responsabilidad dentro de services/ o components/
+        # no son archivos de Service ni de Component por estar anidadas ahí.
+        nested_resources = {"interfaces", "functions", "enums", "components", "guards", "layout", "hooks", "stores"}
+        if segment in {"services", "components"} and any(p in nested_resources for p in parts[pos+1:-1]):
+            continue
+        result.append(name)
+    return sorted(result)
 
 def check_suffix(files, suffix, segment):
     return [name + ": [suffix] los archivos de " + segment + "/ deben terminar en " + suffix + "."

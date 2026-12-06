@@ -5,14 +5,14 @@ description: "Inicializa Angular desde src/main.ts con el componente raíz y la 
 keywords: [Angular, main.ts, bootstrapApplication]
 ---
 
-`src/main.ts` es la entrada del navegador. Carga el componente raíz de `src/pages/main.ts` y los providers de `src/app/app.config.ts`.
+`src/main.ts` es la entrada del navegador. Carga el componente raíz de `src/app/app.ts` y los providers de `src/app/app.config.ts`.
 
 ~~~typescript src/main.ts
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
-import { Main } from './pages/main';
+import { App } from './app/app';
 
-bootstrapApplication(Main, appConfig).catch((error) => console.error(error));
+bootstrapApplication(App, appConfig).catch((error) => console.error(error));
 ~~~
 
-El marcado raíz vive en `src/pages/main.html`. En aplicaciones con renderizado de servidor, conserva el arranque de servidor en `main.server.ts` con su configuración.
+El marcado raíz vive en `src/app/main.html`. En aplicaciones con renderizado de servidor, conserva el arranque de servidor en `main.server.ts` con su configuración.

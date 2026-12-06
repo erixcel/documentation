@@ -1,20 +1,51 @@
 ---
-title: "Configuración de la aplicación Angular"
+title: "Componente raíz y configuración de Angular"
 sidebarTitle: "app"
-description: "Organiza los providers, la configuración del navegador y del servidor y el árbol central de rutas de una aplicación Angular."
+description: "Agrupa app.ts y main.html, la configuración y rutas de Angular, las pantallas y los componentes reutilizados entre las áreas de la aplicación."
 keywords: [Angular, app, providers, configuración]
 ---
 
-`src/app/` contiene la configuración base de Angular. `app.config.ts` registra los providers que usa el navegador. `app.routes.ts` define el mapa de pantallas y `app.config.server.ts` amplía la configuración en proyectos con servidor.
+Usa `src/app/` para agrupar el componente raíz, la configuración de Angular y el árbol de pantallas.
 
-~~~typescript app.config.ts
-import type { ApplicationConfig } from '@angular/core';
-import { provideRouter } from '@angular/router';
-import { routes } from './app.routes';
-
-export const appConfig: ApplicationConfig = {
-  providers: [provideRouter(routes)],
-};
+~~~text
+src/app/
+├── app.ts
+├── main.html
+├── app.config.ts
+├── app.config.server.ts
+├── app.routes.ts
+├── components/
+└── pages/
 ~~~
 
-Coloca las vistas en [src/pages](/desarrollo/angular/src/pages) y conserva las constantes para construir URLs en [src/routes](/desarrollo/angular/src/routes).
+| Archivo o carpeta | Para qué sirve |
+| --- | --- |
+| `app.ts` | Declara el componente raíz `App` que se inicializa desde [src/main.ts](/desarrollo/angular/src/main). |
+| `main.html` | Es la plantilla de `App`. Contiene el `router-outlet` principal y puede montar las alertas y los toasts globales. |
+| `app.config.ts` | Registra providers globales como el router y el cliente de API. |
+| `app.config.server.ts` | Amplía la configuración cuando la aplicación compila para servidor. |
+| `app.routes.ts` | Declara el árbol único de [rutas](/desarrollo/angular/src/routes). |
+| `components/` | Agrupa componentes compartidos entre las áreas. |
+| [pages/](/desarrollo/angular/src/pages) | Aloja las áreas `admin-*` y las pantallas `public-*`. |
+
+## Componente raíz
+
+~~~typescript app.ts
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet],
+  templateUrl: './main.html',
+})
+export class App {}
+~~~
+
+~~~html main.html
+<router-outlet />
+~~~
+
+## Componentes compartidos
+
+Coloca en `src/app/components/` las piezas que reutilizan varias áreas de la aplicación, como `sidebar/` y `navbar/`. Cada área define sus opciones y las entrega al menú compartido. Usa [src/components](/desarrollo/angular/src/components) para piezas generales como los toasts, las alertas o los modales de uso global.

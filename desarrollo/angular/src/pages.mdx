@@ -5,19 +5,19 @@ description: "Organiza las pantallas Angular en funcionalidades admin-* y public
 keywords: [Angular, páginas, layouts, router-outlet]
 ---
 
-`src/pages/` contiene el componente principal y el árbol de pantallas. Usa carpetas `admin-*` para las áreas autenticadas y `public-*` para las funcionalidades de entrada, como la landing o la autenticación. Registra los permisos de cada ruta mediante sus guards.
+`src/app/pages/` contiene las pantallas de la aplicación. Usa carpetas `admin-*` para las áreas autenticadas y `public-*` para las funcionalidades de entrada, como la landing o la autenticación. Registra los permisos de cada ruta mediante sus guards.
 
 ## Componente principal
 
-`src/main.ts` arranca Angular con el componente de `src/pages/main.ts`. La plantilla `src/pages/main.html` incluye el `router-outlet` principal y los componentes que se muestran globalmente, como las alertas y los toasts.
+`src/main.ts` arranca Angular con el componente de `src/app/app.ts`. La plantilla `src/app/main.html` incluye el `router-outlet` principal y los componentes que se muestran globalmente, como las alertas y los toasts.
 
 ## Archivos de cada página
 
 Cada página usa un archivo `.ts` y un `.html` con el nombre de su carpeta. Por ejemplo, `admin-backoffice/admin-backoffice.ts` configura el menú y `admin-backoffice/admin-backoffice.html` contiene el menú compartido y el `router-outlet` de Backoffice. Una página de entrada como `public-landing` usa su propio par de archivos.
 
 ~~~text
-src/pages/
-├── main.ts
+src/app/
+├── app.ts
 ├── main.html
 ├── components/
 │   └── sidebar/
@@ -57,4 +57,4 @@ src/pages/
 
 Imagina una pantalla de informes con cuatro pestañas que comparten la misma URL. Puedes separar sus componentes en `layout/section-1/`, `layout/section-2/`, `layout/section-3/` y `layout/section-4/`. Usa nombres que describan la tarea, como `layout/resumen/` y `layout/exportaciones/`. La vista padre sigue controlando la pestaña seleccionada. Cuando una sección necesite su propia URL, conviértela en una subpágina bajo `pages/`.
 
-Coloca en `src/pages/components/` las piezas que comparten varias áreas, como el menú lateral. Mantén los nombres de carpetas independientes de las URLs que registras en [app.routes.ts](/desarrollo/angular/src/routes).
+Coloca en `src/app/components/` las piezas que comparten varias áreas, como el menú lateral. Mantén los nombres de carpetas independientes de las URLs que registras en [app.routes.ts](/desarrollo/angular/src/routes).

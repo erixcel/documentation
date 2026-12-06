@@ -14,13 +14,13 @@ El layout se carga en la ruta padre y las pantallas se montan en su `router-outl
 ~~~typescript app.routes.ts
 {
   path: buildPath(PATH.pyme),
-  loadComponent: () => import('@page/pages/admin-pyme/admin-pyme').then((m) => m.Pyme),
+  loadComponent: () => import('@app/pages/admin-pyme/admin-pyme').then((m) => m.Pyme),
   canActivate: [authGuard],
   data: { role: 'pyme' },
   children: [
     {
       path: getPath(PATH.pyme.support),
-      loadComponent: () => import('@page/pages/admin-pyme/pages/support/support').then((m) => m.Support),
+      loadComponent: () => import('@app/pages/admin-pyme/pages/support/support').then((m) => m.Support),
     },
     { path: '**', redirectTo: getPath(PATH.pyme.dashboard), pathMatch: 'full' },
   ],

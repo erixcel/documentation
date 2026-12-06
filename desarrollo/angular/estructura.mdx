@@ -15,17 +15,10 @@ frontend/
     ├── api/
     │   └── backend.api.ts
     ├── app/
-    │   ├── app.config.ts
-    │   └── app.routes.ts
-    ├── components/
-    ├── enums/
-    ├── environments/
-    ├── functions/
-    ├── guards/
-    ├── interfaces/
-    ├── pages/
-    │   ├── main.ts
+    │   ├── app.ts
     │   ├── main.html
+    │   ├── app.config.ts
+    │   ├── app.routes.ts
     │   ├── components/
     │   └── pages/
     │       ├── admin-backoffice/
@@ -35,6 +28,12 @@ frontend/
     │       ├── public-data-deletion/
     │       ├── public-landing/
     │       └── public-meeting-access/
+    ├── components/
+    ├── enums/
+    ├── environments/
+    ├── functions/
+    ├── guards/
+    ├── interfaces/
     ├── routes/
     │   └── path.route.ts
     └── services/
@@ -49,17 +48,18 @@ frontend/
 | Ruta | Para qué sirve | Ejemplo |
 | --- | --- | --- |
 | [public](/desarrollo/angular/public) | Recursos estáticos servidos por URL. | Una imagen de marca. |
-| [src/main.ts](/desarrollo/angular/src/main) | Arranca Angular en el navegador. | `bootstrapApplication(Main, appConfig)`. |
+| [src/main.ts](/desarrollo/angular/src/main) | Arranca Angular en el navegador. | `bootstrapApplication(App, appConfig)`. |
 | [src/styles.css](/desarrollo/angular/src/styles) | Reúne la hoja global y los tokens de Tailwind. | El color usado por `text-primary`. |
 | [src/api](/desarrollo/angular/src/api) | Guarda el cliente y los contratos generados desde el backend. | `backend.api.ts`. |
-| [src/app](/desarrollo/angular/src/app) | Configura providers y registra el árbol de navegación. | `app.config.ts` y `app.routes.ts`. |
+| [src/app](/desarrollo/angular/src/app) | Agrupa el componente raíz, la configuración y las pantallas. | `app.ts` usa `main.html` como plantilla. |
+| [src/app/components](/desarrollo/angular/src/app#componentes-compartidos) | Aloja componentes que comparten las pantallas de la aplicación. | El menú lateral y la barra de navegación. |
 | [src/components](/desarrollo/angular/src/components) | Aloja componentes reutilizables en toda la aplicación. | Un toast, una alerta o un modal general. |
 | [src/enums](/desarrollo/angular/src/enums) | Guarda enumeraciones compartidas. | Categorías de una solicitud de servicio. |
 | [src/environments](/desarrollo/angular/src/environments) | Expone la configuración del frontend según el entorno. | La URL base de la API. |
 | [src/functions](/desarrollo/angular/src/functions) | Reúne funciones generales de TypeScript. | Formateo de fechas. |
 | [src/guards](/desarrollo/angular/src/guards) | Protege rutas según sesión y rol. | `auth.guard.ts`. |
 | [src/interfaces](/desarrollo/angular/src/interfaces) | Guarda interfaces de frontend que usan varias piezas. | `toast.interface.ts` y `alert.interface.ts`. |
-| [src/pages](/desarrollo/angular/src/pages) | Organiza pantallas, layouts y componentes por alcance. | `admin-backoffice/pages/consultant-payouts/`. |
+| [src/app/pages](/desarrollo/angular/src/pages) | Organiza pantallas, layouts y componentes por alcance. | `admin-backoffice/pages/consultant-payouts/`. |
 | [src/routes](/desarrollo/angular/src/routes) | Guarda segmentos y utilidades para construir URLs. | `path.route.ts`. |
 | [src/services](/desarrollo/angular/src/services) | Guarda servicios generales y adaptadores de API agrupados por área. | `theme.service.ts` y `api-public/public-consultant.service.ts`. |
 
@@ -67,7 +67,7 @@ frontend/
 
 **Pagos a consultores** tiene su propia URL y vive dentro de las subpáginas de Backoffice. Su formulario de pago y su desglose de comisiones pertenecen a esa misma vista y van en su carpeta `layout/`. Registra la URL en `app.routes.ts` y agrega el enlace al menú en `admin-backoffice.ts`.
 
-Si una pieza se reutiliza en varias subpáginas, súbela a `components/` de su área. El menú lateral vive en `src/pages/components/` porque lo usan varios layouts.
+Si una pieza se reutiliza en varias subpáginas, súbela a `components/` de su área. El menú lateral vive en `src/app/components/` porque lo usan varios layouts.
 
 ## Validación con Codex
 

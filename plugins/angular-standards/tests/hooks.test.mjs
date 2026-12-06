@@ -162,6 +162,26 @@ test('services preserve existing API alias checks and enforce separate type decl
   assert.deepEqual(fx.run('services', 'Stop'), {});
 });
 
+test('distinguishes a page named services from a services resource folder', t => {
+  const fx = fixture(t);
+  fx.run('snapshot', 'UserPromptSubmit');
+  const servicesPage = 'src/app/pages/admin-pyme/pages/services';
+  const detail = servicesPage + '/pages/service-detail';
+  fx.write(servicesPage + '/services.ts',
+    "import { Component } from '@angular/core';\n@Component({template:''}) export class Services {}");
+  fx.write(detail + '/service-detail.ts',
+    "import { Component } from '@angular/core';\n@Component({template:''}) export class ServiceDetail {}");
+  assert.deepEqual(fx.run('services', 'Stop'), {});
+
+  const privateService = detail + '/services/availability';
+  const injectable = "import { Injectable } from '@angular/core';\n@Injectable() export class AvailabilityService {}";
+  fx.write(privateService + '.ts', injectable);
+  assert.match(fx.run('services', 'Stop').reason, /services\/availability\.ts: \[suffix\]/);
+  rmSync(join(fx.cwd, privateService + '.ts'));
+  fx.write(privateService + '.service.ts', injectable);
+  assert.deepEqual(fx.run('services', 'Stop'), {});
+});
+
 test('template compiler detects legacy ngIf and TypeScript any', t => {
   const fx = fixture(t);
   fx.run('snapshot', 'UserPromptSubmit');

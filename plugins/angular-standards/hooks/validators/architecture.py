@@ -1,5 +1,4 @@
 """Reglas de arquitectura Angular (app root y árbol único)."""
-from common.discovery import changed_in
 
 def validate_architecture(root, changed):
     errors = []

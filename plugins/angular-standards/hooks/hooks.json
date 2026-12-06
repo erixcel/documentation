@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${PLUGIN_ROOT}/hooks/angular-hook.mjs\" snapshot",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/detect-changes.py\"",
             "timeout": 30,
             "statusMessage": "Detect Changes - Erixcel Angular"
           }
@@ -17,21 +17,75 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${PLUGIN_ROOT}/hooks/angular-hook.mjs\" architecture",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/validate-architecture.py\"",
             "timeout": 45,
-            "statusMessage": "Architecture Validator - Erixcel Angular"
+            "statusMessage": "architecture Validator - Erixcel Angular"
           },
           {
             "type": "command",
-            "command": "node \"${PLUGIN_ROOT}/hooks/angular-hook.mjs\" templates",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/validate-pages.py\"",
             "timeout": 45,
-            "statusMessage": "Template & Type Validator - Erixcel Angular"
+            "statusMessage": "pages Validator - Erixcel Angular"
           },
           {
             "type": "command",
-            "command": "node \"${PLUGIN_ROOT}/hooks/angular-hook.mjs\" services",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/validate-layouts.py\"",
             "timeout": 45,
-            "statusMessage": "API Service Validator - Erixcel Angular"
+            "statusMessage": "layouts Validator - Erixcel Angular"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/validate-components.py\"",
+            "timeout": 45,
+            "statusMessage": "components Validator - Erixcel Angular"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/validate-services.py\"",
+            "timeout": 45,
+            "statusMessage": "services Validator - Erixcel Angular"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/validate-functions.py\"",
+            "timeout": 45,
+            "statusMessage": "functions Validator - Erixcel Angular"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/validate-interfaces.py\"",
+            "timeout": 45,
+            "statusMessage": "interfaces Validator - Erixcel Angular"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/validate-enums.py\"",
+            "timeout": 45,
+            "statusMessage": "enums Validator - Erixcel Angular"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/validate-guards.py\"",
+            "timeout": 45,
+            "statusMessage": "guards Validator - Erixcel Angular"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/validate-routes.py\"",
+            "timeout": 45,
+            "statusMessage": "routes Validator - Erixcel Angular"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/validate-templates.py\"",
+            "timeout": 45,
+            "statusMessage": "templates Validator - Erixcel Angular"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/validate-styles.py\"",
+            "timeout": 45,
+            "statusMessage": "styles Validator - Erixcel Angular"
           }
         ]
       }

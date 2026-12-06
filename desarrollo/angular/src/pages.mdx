@@ -1,55 +1,60 @@
 ---
 title: "Páginas y layouts en Angular"
-sidebarTitle: "Páginas"
-description: "Distribuye las pantallas de cada área, conserva una configuración de menú por layout y reutiliza los componentes generales como el menú lateral."
+sidebarTitle: "pages"
+description: "Organiza las pantallas Angular en funcionalidades admin-* y public-*, separa secciones internas de subpáginas y comparte componentes según su alcance."
 keywords: [Angular, páginas, layouts, router-outlet]
 ---
 
-Parte de `src/pages` para ubicar el componente raíz y las vistas. Cada área puede evolucionar sus pantallas y acciones según su rol.
+`src/pages/` contiene el componente principal y el árbol de pantallas. Usa carpetas `admin-*` para las áreas autenticadas y `public-*` para las funcionalidades de entrada, como la landing o la autenticación. Registra los permisos de cada ruta mediante sus guards.
 
 ## Componente principal
 
-`src/main.ts` arranca la aplicación con el componente de `src/pages/main.ts` y los providers de `app.config.ts`. La plantilla `src/pages/main.html` contiene el `router-outlet` principal y los componentes globales que utiliza la aplicación.
+`src/main.ts` arranca Angular con el componente de `src/pages/main.ts`. La plantilla `src/pages/main.html` incluye el `router-outlet` principal y los componentes que se muestran globalmente, como las alertas y los toasts.
 
-## Layout por área
+## Archivos de cada página
 
-Guarda el componente y su plantilla en `src/pages/pages/<área>/`. Por ejemplo, `pyme/pyme.ts` define las opciones del menú y `pyme/pyme.html` conecta el menú compartido y el `router-outlet` del área. Coloca las vistas por funcionalidad en `pyme/pages/`.
-
-~~~html pyme.html
-<app-sidebar
-  [items]="menuItems"
-  [isOpen]="sidebarOpen()"
-  [isCollapsed]="sidebarCollapsed()"
-  (close)="sidebarOpen.set(false)"
-  (logout)="logout()"
-/>
-
-<main>
-  <router-outlet />
-</main>
-~~~
-
-Si Pyme y Consultor ofrecen pantallas de soporte, cada área conserva su vista y su flujo. Ambas pueden reutilizar piezas generales como un modal o la paginación. Coloca el menú lateral y los componentes comunes a las áreas en `src/pages/components/`.
+Cada página usa un archivo `.ts` y un `.html` con el nombre de su carpeta. Por ejemplo, `admin-backoffice/admin-backoffice.ts` configura el menú y `admin-backoffice/admin-backoffice.html` contiene el menú compartido y el `router-outlet` de Backoffice. Una página de entrada como `public-landing` usa su propio par de archivos.
 
 ~~~text
 src/pages/
-├── components/sidebar/
-└── pages/pyme/
-    ├── pyme.ts
-    ├── pyme.html
-    └── pages/
-        ├── support/
-        │   ├── support.ts
-        │   └── support.html
-        └── meetings/
-            ├── meetings.ts
-            ├── meetings.html
-            ├── content/meeting-detail/   # Vista con ruta propia
-            └── layout/meeting-list/     # Parte de la pantalla de reuniones
+├── main.ts
+├── main.html
+├── components/
+│   └── sidebar/
+└── pages/
+    ├── admin-backoffice/
+    │   ├── admin-backoffice.ts
+    │   ├── admin-backoffice.html
+    │   └── pages/
+    │       └── consultant-payouts/
+    │           ├── consultant-payouts.ts
+    │           ├── consultant-payouts.html
+    │           └── layout/
+    │               ├── payout-dialog/
+    │               └── payout-fee-breakdown/
+    ├── admin-consultant/
+    ├── admin-pyme/
+    ├── public-auth/
+    │   ├── public-auth.ts
+    │   ├── public-auth.html
+    │   ├── components/
+    │   │   └── registration-consent/
+    │   └── pages/
+    │       ├── sign-in/
+    │       └── sign-up/
+    ├── public-data-deletion/
+    ├── public-landing/
+    └── public-meeting-access/
 ~~~
 
-Usa `content/` para vistas relacionadas que el router puede abrir por separado, como el detalle de una reunión. Usa `layout/` para secciones que se renderizan dentro de una pantalla, como la lista de reuniones.
+## Cuándo usar components, layout y pages
 
-## Pantallas de raíz
+| Carpeta opcional | Qué contiene | Ejemplo |
+| --- | --- | --- |
+| `components/` | Piezas reutilizadas por las subpáginas de esa funcionalidad. | Una confirmación de registro que usan dos subpáginas de autenticación. |
+| `layout/` | Secciones que se renderizan dentro de la misma vista y URL. | El diálogo de depósito y el desglose de comisiones de Pagos a consultores. |
+| `pages/` | Subpáginas con su propia ruta y su par `.ts` y `.html`. | `sign-in/` y `sign-up/` dentro de `public-auth/pages/`. |
 
-Ubica las vistas sin layout de área directamente por funcionalidad dentro de `src/pages/root/`. Por ejemplo, `root/landing/`, `root/auth/sign-in/` y `root/policy-privacy/`. Registra cada URL en el [archivo central de rutas](/desarrollo/angular/src/routes).
+Imagina una pantalla de informes con cuatro pestañas que comparten la misma URL. Puedes separar sus componentes en `layout/section-1/`, `layout/section-2/`, `layout/section-3/` y `layout/section-4/`. Usa nombres que describan la tarea, como `layout/resumen/` y `layout/exportaciones/`. La vista padre sigue controlando la pestaña seleccionada. Cuando una sección necesite su propia URL, conviértela en una subpágina bajo `pages/`.
+
+Coloca en `src/pages/components/` las piezas que comparten varias áreas, como el menú lateral. Mantén los nombres de carpetas independientes de las URLs que registras en [app.routes.ts](/desarrollo/angular/src/routes).

@@ -1,0 +1,10 @@
+---
+title: "Funciones reutilizables en Angular"
+sidebarTitle: "functions"
+description: "Agrupa utilidades generales de TypeScript con sufijo .function.ts para reutilizar operaciones como formatos de fecha en el frontend Angular."
+keywords: [Angular, functions, utilidades, TypeScript]
+---
+
+Usa `src/functions/` para operaciones generales que pueden invocarse como funciones ordinarias de TypeScript. Organízalas por tema, como `date.function.ts` para conversiones y formatos de fecha.
+
+Por ejemplo, varias páginas pueden mostrar una fecha en la zona horaria del producto con la misma función. Pasa el valor y las opciones como argumentos. Usa un [servicio](/desarrollo/angular/src/services) cuando la operación necesite estado compartido, inyección de dependencias o acceso a un endpoint.

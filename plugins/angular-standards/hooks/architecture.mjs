@@ -3,40 +3,58 @@ import { join } from 'node:path';
 
 export function validateArchitecture(root, changed, files) {
   const issues = [];
-  const areas = new Set();
+  const pages = new Set();
+  const currentPaths = Object.keys(files);
   const checkMain = changed.some(path => path.startsWith('src/pages/'));
 
   for (const path of changed) {
-    const area = path.match(/^src\/pages\/pages\/([^/]+)\//)?.[1];
-    if (area) areas.add(area);
+    const parts = path.split('/');
+    if (path.startsWith('src/pages/pages/')) {
+      for (let index = 2; index < parts.length - 2; index += 1) {
+        if (parts[index] === 'pages') pages.add(parts.slice(0, index + 2).join('/'));
+      }
+    }
     if (!Object.hasOwn(files, path)) continue;
 
-    if (path.startsWith('src/modules/')) {
-      issues.push(path + ': ubica las páginas en src/pages/.');
-    } else if (/^src\/pages\/root\/(?:pages|workspace)\//.test(path)) {
-      issues.push(path + ': ubica la pantalla directamente por funcionalidad en src/pages/root/.');
+    if (path.startsWith('src/modules/') || path.startsWith('src/pages/root/')) {
+      issues.push(path + ': ubica esta pantalla en la funcionalidad admin-* o public-* de src/pages/pages/.');
     }
     if (path.endsWith('.routes.ts') && path !== 'src/app/app.routes.ts') {
       issues.push(path + ': registra las rutas en src/app/app.routes.ts.');
     }
+    if (path.startsWith('src/pages/pages/')) {
+      const contentIndex = parts.findIndex((part, index) =>
+        part === 'content' && index >= 4 && index < parts.length - 1 && parts[index - 1] !== 'pages',
+      );
+      if (contentIndex !== -1) {
+        issues.push(path + ': usa pages/ para subpáginas con ruta y layout/ para secciones de la misma vista.');
+      }
+    }
   }
 
-  if (checkMain && Object.keys(files).some(path => path.startsWith('src/pages/'))) {
+  if (checkMain && currentPaths.some(path => path.startsWith('src/pages/'))) {
     for (const path of ['src/pages/main.ts', 'src/pages/main.html', 'src/app/app.routes.ts']) {
       if (!existsSync(join(root, path))) issues.push(path + ': falta en la estructura Angular.');
     }
   }
 
-  for (const area of areas) {
-    const base = 'src/pages/pages/' + area;
-    if (!Object.keys(files).some(path => path.startsWith(base + '/'))) continue;
-    const template = base + '/' + area + '.html';
-    const shell = base + '/' + area + '.ts';
-    if (!existsSync(join(root, shell))) issues.push(shell + ': falta el componente del área.');
+  for (const base of pages) {
+    if (!currentPaths.some(path => path.startsWith(base + '/'))) continue;
+    const name = base.split('/').at(-1);
+    const topLevel = base === 'src/pages/pages/' + name;
+    if (topLevel && !/^(admin|public)-[a-z0-9][a-z0-9-]*$/.test(name)) {
+      issues.push(base + ': usa el prefijo admin- o public- según el alcance de esta funcionalidad.');
+    }
+    const template = base + '/' + name + '.html';
+    const component = base + '/' + name + '.ts';
+    if (!existsSync(join(root, component))) issues.push(component + ': falta el componente de la página.');
     if (!existsSync(join(root, template))) {
-      issues.push(template + ': falta la plantilla del área.');
-    } else if (!/<router-outlet(?:\s|\/?>)/i.test(readFileSync(join(root, template), 'utf8').replace(/<!--[\s\S]*?-->/g, ''))) {
-      issues.push(template + ': incluye un router-outlet para las pantallas hijas.');
+      issues.push(template + ': falta la plantilla de la página.');
+    } else if (topLevel && name.startsWith('admin-')) {
+      const markup = readFileSync(join(root, template), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+      if (!/<router-outlet(?:\s|\/?>)/i.test(markup)) {
+        issues.push(template + ': incluye un router-outlet para las pantallas hijas.');
+      }
     }
   }
   return issues;

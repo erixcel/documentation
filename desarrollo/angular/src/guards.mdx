@@ -1,0 +1,10 @@
+---
+title: "Guards y acceso por rol en Angular"
+sidebarTitle: "guards"
+description: "Protege las rutas de Angular con guards que revisan la sesión y el rol, y conserva la ruta de retorno cuando el usuario debe iniciar sesión."
+keywords: [Angular Router, guards, roles, autenticación]
+---
+
+Usa `src/guards/` para decidir si Angular puede activar una ruta. Un guard consulta la sesión y el rol esperado, y puede devolver una redirección al login o al inicio del área autorizada.
+
+En Hubsme, `auth.guard.ts` protege las áreas Pyme y Consultor, mientras `admin-auth.guard.ts` usa la sesión propia de Backoffice. Registra cada guard en `canActivate` dentro de `src/app/app.routes.ts`. El backend debe aplicar también la autorización de cada endpoint que requiera permisos.

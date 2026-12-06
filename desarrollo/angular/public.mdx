@@ -1,0 +1,14 @@
+---
+title: "Recursos públicos en Angular"
+sidebarTitle: "public"
+description: "Coloca imágenes, iconos y otros recursos servidos directamente en public, y configúralos como assets en el build de Angular."
+keywords: [Angular, public, assets]
+---
+
+Usa `public/`, al lado de `src/`, para archivos que el navegador carga por URL. Por ejemplo, guarda una imagen de marca en `public/avif/logo_completo.avif` y úsala desde una plantilla.
+
+~~~html
+<img src="/avif/logo_completo.avif" alt="Marca" />
+~~~
+
+La propiedad `assets` de `angular.json` indica qué archivos copia el build. En el proyecto de referencia, la entrada de `public/` conserva las rutas relativas desde esa carpeta. Usa `src/pages/pages/public-*` para el código de pantallas públicas.

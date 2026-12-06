@@ -1,6 +1,6 @@
 ---
 title: "Servicios y cliente API en Angular"
-sidebarTitle: "Servicios y API"
+sidebarTitle: "services"
 description: "Organiza adaptadores por área, tipa las operaciones con el cliente generado y mantén la lógica de pantalla separada del acceso a los endpoints."
 keywords: [Angular, servicios, OpenAPI, TypeScript]
 ---
@@ -25,6 +25,7 @@ import { Api, type ApiQuery, type ApiResponse } from 'api/backend.api';
 export class PublicConsultantService {
   private readonly api = inject(Api);
 
+  /** Lista los consultores activos para la vista pública. */
   findAll(
     query: ApiQuery<'publicConsultant', 'publicconsultantFindAll'> = {},
   ): Promise<ApiResponse<'publicConsultant', 'publicconsultantFindAll'>> {
@@ -34,6 +35,12 @@ export class PublicConsultantService {
 ~~~
 
 Delega al flujo de la funcionalidad cuando necesites coordinar varias peticiones o transformar la respuesta para una vista. Por ejemplo, la agenda puede consultar varios meses de disponibilidad y convertir bloques de 30 minutos en horarios de una hora usando el servicio que consulta un mes.
+
+## Cómo documentar un servicio
+
+Describe qué operación ofrece el método a su consumidor. Si el método tiene condiciones relevantes, documenta sus filtros, la forma del resultado o cómo propaga los errores. Usa JSDoc en la firma para mantener esta información junto al código y deja los contratos de los endpoints en la documentación del backend.
+
+Por ejemplo, `findAll()` dice qué listado devuelve. `ApiQuery` y `ApiResponse` ya describen sus parámetros y su resultado. Para servicios generales como `theme.service.ts`, usa un nombre que indique su responsabilidad y documenta el comportamiento que sus consumidores necesiten conocer.
 
 ## Regenerar el cliente
 

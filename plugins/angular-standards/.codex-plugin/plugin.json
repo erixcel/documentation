@@ -1,6 +1,6 @@
 {
   "name": "angular-standards",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Arquitectura Angular: sufijos, contratos aislados, layouts, ámbitos y validadores modulares.",
   "skills": "./skills/",
   "interface": {

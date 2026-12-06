@@ -2,19 +2,25 @@
 from pathlib import PurePosixPath
 
 def resource_files(root, changed, segment):
-    """Archivos TypeScript modificados en cualquier carpeta con ese nombre."""
+    """Archivos TypeScript modificados dentro del directorio de un recurso."""
     result = []
     for name in changed:
-        parts = PurePosixPath(name).parts
         if not (name.startswith("src/") and name.endswith(".ts") and (root / name).is_file()):
             continue
-        if segment not in parts[:-1]:
+        folders = PurePosixPath(name).parts[:-1]
+        if folders[:3] == ("src", "app", "pages"):
+            # Las carpetas que siguen a pages/ son nombres de vistas.
+            page_end = 4
+            while page_end + 1 < len(folders) and folders[page_end] == "pages":
+                page_end += 2
+            folders = folders[page_end:]
+        if segment not in folders:
             continue
-        pos = parts.index(segment)
+        pos = folders.index(segment)
         # Subcarpetas de responsabilidad dentro de services/ o components/
         # no son archivos de Service ni de Component por estar anidadas ahí.
         nested_resources = {"interfaces", "functions", "enums", "components", "guards", "layout", "hooks", "stores"}
-        if segment in {"services", "components"} and any(p in nested_resources for p in parts[pos+1:-1]):
+        if segment in {"services", "components"} and any(folder in nested_resources for folder in folders[pos+1:]):
             continue
         result.append(name)
     return sorted(result)

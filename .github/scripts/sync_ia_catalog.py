@@ -165,8 +165,19 @@ REACT_HOOK_DESCRIPTIONS = {
 }
 
 
+ANGULAR_HOOK_DESCRIPTIONS = {
+    "snapshot": "Registra rutas y hashes de los archivos TypeScript y HTML antes del turno.",
+    "architecture": "Comprueba las carpetas de páginas, los layouts de área y el archivo central de rutas.",
+    "templates": "Comprueba el control de flujo de las plantillas y los tipos any del código propio.",
+    "services": "Revisa la ubicación de los servicios de API y los métodos explícitos de endpoints.",
+}
+
+
 def describe_hook(item):
     filename = hook_filename(item["command"])
+    if item["plugin"] == "Erixcel Angular":
+        kind = item["command"].rsplit(maxsplit=1)[-1]
+        return ANGULAR_HOOK_DESCRIPTIONS[kind]
     if item.get("plugin") == "Erixcel React":
         return REACT_HOOK_DESCRIPTIONS.get(filename, "Validación de React + Vite.")
     return HOOK_DESCRIPTIONS.get(filename, f'Hook del evento {item["event"]}.')
@@ -191,7 +202,7 @@ def render_hook_groups(items):
         }.get(event, "Hooks registrados para este evento de Codex.")
         cards = render_cards([
             {
-                "title": item["title"].removesuffix(" - Erixcel React").removesuffix(" - Erixcel"),
+                "title": item["title"].removesuffix(" - " + item["plugin"]).removesuffix(" - Erixcel"),
                 "description": describe_hook(item),
                 "url": item["url"],
             } for item in entries
@@ -202,6 +213,7 @@ def render_hook_groups(items):
 PLUGIN_CATALOGS = {
     "nestjs-standards": ("nestjs", "NestJS"),
     "react-standards": ("react", "React"),
+    "angular-standards": ("angular", "Angular"),
 }
 
 
@@ -303,7 +315,7 @@ Este listado se genera desde el archivo de Hooks del plugin en GitHub; no desde 
             f'---\ntitle: "{title}"\nsidebarTitle: "{title}"\n---\n\n'
             f'# {title} por plugin\n\n'
             f'Selecciona un plugin para consultar sus {title} sin mezclar tecnologías.\n\n'
-            f'<Columns cols={1}>\n{links}\n</Columns>\n'
+            f'<Columns cols={{1}}>\n{links}\n</Columns>\n'
         )
         (ROOT / "ia" / f"{category}.mdx").write_text(content, encoding="utf-8")
 

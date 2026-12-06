@@ -1,0 +1,37 @@
+---
+title: "Erixcel Angular"
+sidebarTitle: "Angular"
+description: "Instala Erixcel Angular y usa sus skills y Hooks para revisar la estructura, las plantillas, los tipos y los servicios de un frontend en Codex Desktop."
+keywords: [Angular, Codex, skills, hooks]
+---
+
+**Erixcel Angular** incorpora 5 skills y 4 Hooks para frontends Angular. Es un plugin independiente de Erixcel NestJS y Erixcel React.
+
+## Instalar el plugin
+
+<Steps>
+  <Step title="Agregar el marketplace">
+    En **Codex Desktop → Settings → Plugins → Add → Add a marketplace**, agrega `erixcel/documentation`.
+  </Step>
+  <Step title="Instalar Erixcel Angular">
+    En **Erixcel Developer Tools**, selecciona **Erixcel Angular**.
+  </Step>
+  <Step title="Revisar los Hooks">
+    En **Settings → Hooks**, inspecciona los comandos. Autoriza los que quieras activar con **Trust**. Activa **Detect Changes** para que los validadores de `Stop` puedan comparar los cambios del turno.
+  </Step>
+</Steps>
+
+## Qué revisan los Hooks
+
+**Detect Changes** identifica el proyecto Angular y guarda rutas y hashes de archivos TypeScript y HTML. Los validadores de `Stop` revisan los archivos que cambiaron. El primero comprueba la estructura de pantallas y rutas. El segundo revisa el control de flujo de plantillas y el tipado. El tercero revisa los servicios que encapsulan el cliente generado.
+
+Abre Codex en el frontend cuando el workspace tenga varios proyectos Angular. Para los chequeos de código, instala las dependencias del frontend, incluido TypeScript y `@angular/compiler`. Consulta la [estructura de Angular](/desarrollo/angular/estructura) y el [modo de validación manual](https://github.com/erixcel/documentation/blob/main/plugins/angular-standards/README.md).
+
+<Columns cols={2}>
+  <Card title="Skills (5)" icon="book-open" href="/ia/angular/skills">
+    Convenciones para páginas, rutas, componentes, API y servicios.
+  </Card>
+  <Card title="Hooks (4)" icon="shield-check" href="/ia/angular/hooks">
+    Detect Changes y tres validadores de Angular.
+  </Card>
+</Columns>

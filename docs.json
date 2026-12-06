@@ -178,7 +178,17 @@
           {
             "group": "Angular",
             "pages": [
-              "desarrollo/angular/creacion-proyecto"
+              "desarrollo/angular/creacion-proyecto",
+              "desarrollo/angular/estructura",
+              {
+                "group": "src",
+                "pages": [
+                  "desarrollo/angular/src/pages",
+                  "desarrollo/angular/src/routes",
+                  "desarrollo/angular/src/components",
+                  "desarrollo/angular/src/services"
+                ]
+              }
             ]
           },
           {
@@ -222,6 +232,15 @@
                 "pages": [
                   "ia/react/skills",
                   "ia/react/hooks"
+                ]
+              },
+              {
+                "group": "Angular",
+                "root": "ia/angular",
+                "directory": "card",
+                "pages": [
+                  "ia/angular/skills",
+                  "ia/angular/hooks"
                 ]
               }
             ]

@@ -1,0 +1,30 @@
+---
+title: "Rutas centralizadas en Angular"
+sidebarTitle: "Rutas"
+description: "Registra rutas hijas y guards en un solo archivo, carga las páginas bajo demanda y reutiliza constantes de URL en los menús y redirecciones del frontend."
+keywords: [Angular Router, rutas, guards, lazy loading]
+---
+
+Declara el árbol completo de rutas en `src/app/app.routes.ts` y conéctalo a `provideRouter` desde `src/app/app.config.ts`. Usa `src/routes/path.route.ts` para las constantes de URL y sus helpers.
+
+## Rutas de un área
+
+El layout se carga en la ruta padre y las pantallas se montan en su `router-outlet`. Usa `loadComponent` para importar los componentes standalone de forma diferida. Aplica el guard y los datos de rol en el nivel que corresponda.
+
+~~~typescript app.routes.ts
+{
+  path: buildPath(PATH.pyme),
+  loadComponent: () => import('@page/pages/pyme/pyme').then((m) => m.Pyme),
+  canActivate: [authGuard],
+  data: { role: 'pyme' },
+  children: [
+    {
+      path: getPath(PATH.pyme.support),
+      loadComponent: () => import('@page/pages/pyme/pages/support/support').then((m) => m.Support),
+    },
+    { path: '**', redirectTo: getPath(PATH.pyme.dashboard), pathMatch: 'full' },
+  ],
+}
+~~~
+
+Usa `buildPath` para generar la ruta completa de un enlace de menú. Usa `getPath` para registrar el segmento relativo de una ruta hija. Mantén las rutas específicas antes de los comodines y conserva los redirects existentes al mover pantallas. Una sección navegable tiene su propia ruta. Por ejemplo, Backoffice registra Reuniones y Pagos a consultores como destinos independientes del menú.

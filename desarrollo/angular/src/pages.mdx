@@ -1,0 +1,36 @@
+---
+title: "Páginas y layouts en Angular"
+sidebarTitle: "Páginas"
+description: "Distribuye las pantallas de cada área, conserva una configuración de menú por layout y reutiliza los componentes generales como el menú lateral."
+keywords: [Angular, páginas, layouts, router-outlet]
+---
+
+Parte de `src/pages` para ubicar el componente raíz y las vistas. Cada área puede evolucionar sus pantallas y acciones según su rol.
+
+## Componente principal
+
+`src/main.ts` arranca la aplicación con el componente de `src/pages/main.ts` y los providers de `app.config.ts`. La plantilla `src/pages/main.html` contiene el `router-outlet` principal y los componentes globales que utiliza la aplicación.
+
+## Layout por área
+
+Guarda el componente y su plantilla en `src/pages/pages/<área>/`. Por ejemplo, `pyme/pyme.ts` define las opciones del menú y `pyme/pyme.html` conecta el menú compartido y el `router-outlet` del área. Coloca las vistas por funcionalidad en `pyme/pages/`.
+
+~~~html pyme.html
+<app-sidebar
+  [items]="menuItems"
+  [isOpen]="sidebarOpen()"
+  [isCollapsed]="sidebarCollapsed()"
+  (close)="sidebarOpen.set(false)"
+  (logout)="logout()"
+/>
+
+<main>
+  <router-outlet />
+</main>
+~~~
+
+Si Pyme y Consultor ofrecen pantallas de soporte, cada área conserva su vista y su flujo. Ambas pueden reutilizar piezas generales como un modal o la paginación. Coloca el menú lateral y los componentes comunes a las áreas en `src/pages/components/`.
+
+## Pantallas de raíz
+
+Ubica las vistas sin layout de área directamente por funcionalidad dentro de `src/pages/root/`. Por ejemplo, `root/landing/`, `root/auth/sign-in/` y `root/policy-privacy/`. Registra cada URL en el [archivo central de rutas](/desarrollo/angular/src/routes).

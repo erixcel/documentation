@@ -45,3 +45,12 @@ Por ejemplo, `findAll()` dice qué listado devuelve. `ApiQuery` y `ApiResponse` 
 ## Regenerar el cliente
 
 Si el backend cambia un contrato que consume un servicio, sigue el [flujo de generación de la API](/desarrollo/angular/src/api). Después, actualiza el método y sus consumidores según las firmas generadas.
+
+
+## Sufijo y declaraciones permitidas
+
+Cada \`*.service.ts\` contiene **una única clase \`@Injectable\` exportada**, sus imports y nada más a nivel de módulo. No declares \`type\`, \`interface\`, \`enum\`, constantes externas ni funciones auxiliares en el mismo archivo. Extrae los contratos a \`interfaces/*.interface.ts\` y los enums a \`enums/*.enum.ts\` (o importa los tipos del cliente generado); si una utilidad no necesita DI, ubícala en \`functions/*.function.ts\`. Las propiedades, métodos, \`inject\`, constantes locales y tipos de retorno continúan permitidos.
+
+Mantén \`*.provider.ts\` para providers específicos del cliente y conserva las excepciones de configuración de \`src/app/\`. Los Servicios son consumidos según el alcance mínimo: \`src/services/\` para servicios globales o de API compartidos y \`services/\` de una página cuando solo esa página los necesita.
+
+El **Service Validator** combina el AST de TypeScript para declaraciones con el análisis existente de acceso al cliente generado: la UI no debe importar directamente \`Api\` de \`backend.api.ts\` y los endpoints no deben convertirse en aliases de propiedades.

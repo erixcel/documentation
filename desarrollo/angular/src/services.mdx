@@ -37,6 +37,4 @@ Delega al flujo de la funcionalidad cuando necesites coordinar varias peticiones
 
 ## Regenerar el cliente
 
-`src/api/backend.api.ts` se genera a partir del contrato del backend. Si cambian endpoints, modelos o DTO que consume el frontend, usa el generador del backend. En Hubsme se ejecuta `npm run generate:types` desde el proyecto NestJS. Revisa el resultado y compila el frontend para verificar sus consumidores.
-
-El Hook de servicios revisa imports y nombres. La procedencia del archivo generado se comprueba con el flujo de generación y la revisión del cambio.
+Si el backend cambia un contrato que consume un servicio, sigue el [flujo de generación de la API](/desarrollo/angular/src/api). Después, actualiza el método y sus consumidores según las firmas generadas.

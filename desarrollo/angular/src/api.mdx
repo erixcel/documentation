@@ -1,0 +1,29 @@
+---
+title: "Cliente API generado para Angular"
+sidebarTitle: "API generada"
+description: "Guarda en Angular el cliente generado desde el backend, conecta sus providers y vuelve a generar los contratos cuando cambien los endpoints o DTO."
+keywords: [Angular, OpenAPI, cliente generado, TypeScript]
+---
+
+`src/api/` contiene el contrato de la API que usa Angular. En la estructura de Erixcel, `backend.api.ts` incluye el cliente HTTP generado y los tipos de entrada y salida que importan los servicios.
+
+## Cómo se conecta
+
+~~~text
+Backend y contrato OpenAPI
+    → src/api/backend.api.ts
+    → src/services/api-public/public-consultant.service.ts
+    → pantalla que muestra el listado de consultores
+~~~
+
+Configura el transporte y la inyección de dependencias en `src/app/` o junto a los adaptadores del área. Conserva los providers correspondientes cuando un área tenga una sesión propia. Los componentes llaman a un [servicio de API](/desarrollo/angular/src/services), que usa operaciones y tipos del cliente generado.
+
+## Regenerar cuando cambie el contrato
+
+Si cambias un endpoint, un DTO o un modelo que consume Angular, actualiza su definición en el backend y ejecuta el generador del proyecto. En Hubsme, el comando se ejecuta desde el backend NestJS.
+
+~~~bash Terminal
+npm run generate:types
+~~~
+
+Revisa el cambio en `src/api/backend.api.ts`, ajusta los servicios y compila el frontend. Haz los cambios en el contrato de origen para que queden reflejados en la siguiente generación.

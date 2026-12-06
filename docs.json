@@ -186,7 +186,8 @@
                   "desarrollo/angular/src/pages",
                   "desarrollo/angular/src/routes",
                   "desarrollo/angular/src/components",
-                  "desarrollo/angular/src/services"
+                  "desarrollo/angular/src/services",
+                  "desarrollo/angular/src/api"
                 ]
               }
             ]

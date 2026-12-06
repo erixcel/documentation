@@ -21,6 +21,18 @@ keywords: [Angular, Codex, skills, hooks]
   </Step>
 </Steps>
 
+## Guía que consulta cada skill
+
+| Skill | Página de referencia |
+| --- | --- |
+| `angular-pages` | [Páginas y layouts](/desarrollo/angular/src/pages) |
+| `angular-routes` | [Rutas centralizadas](/desarrollo/angular/src/routes) |
+| `angular-components` | [Componentes y plantillas](/desarrollo/angular/src/components) |
+| `angular-services` | [Servicios y API](/desarrollo/angular/src/services) |
+| `angular-api` | [Cliente API generado](/desarrollo/angular/src/api) |
+
+Edita las convenciones en la página correspondiente. La skill conserva la URL y consulta esa guía al aplicarse, así que una edición publicada de la guía se puede usar sin reinstalar el plugin.
+
 ## Qué revisan los Hooks
 
 **Detect Changes** identifica el proyecto Angular y guarda rutas y hashes de archivos TypeScript y HTML. Los validadores de `Stop` revisan los archivos que cambiaron. El primero comprueba la estructura de pantallas y rutas. El segundo revisa el control de flujo de plantillas y el tipado. El tercero revisa los servicios que encapsulan el cliente generado.
@@ -29,7 +41,7 @@ Abre Codex en el frontend cuando el workspace tenga varios proyectos Angular. Pa
 
 <Columns cols={2}>
   <Card title="Skills (5)" icon="book-open" href="/ia/angular/skills">
-    Convenciones para páginas, rutas, componentes, API y servicios.
+    Abre las skills para páginas, rutas, componentes, API y servicios.
   </Card>
   <Card title="Hooks (4)" icon="shield-check" href="/ia/angular/hooks">
     Detect Changes y tres validadores de Angular.

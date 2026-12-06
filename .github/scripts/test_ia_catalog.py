@@ -61,6 +61,33 @@ class CatalogIsolationTests(unittest.TestCase):
             total = sum(len(group["hooks"]) for groups in cfg["hooks"].values() for group in groups)
             self.assertEqual(total, info["hooks"])
 
+    def test_angular_skills_reference_distinct_published_guides(self):
+        config = json.loads((ROOT / "docs.json").read_text(encoding="utf-8"))
+        desarrollo = next(tab for tab in config["navigation"]["tabs"] if tab["tab"] == "Desarrollo")
+        angular = next(group for group in desarrollo["groups"] if group["group"] == "Angular")
+
+        def entries(group):
+            for page in group["pages"]:
+                if isinstance(page, str):
+                    yield page
+                else:
+                    yield from entries(page)
+
+        published = set(entries(angular))
+        urls = set()
+        for skill in (ROOT / "plugins/angular-standards/skills").glob("*/SKILL.md"):
+            references = re.findall(
+                r"https://docs\.erixcel\.com/(desarrollo/angular/[a-z0-9/-]+)",
+                skill.read_text(encoding="utf-8"),
+            )
+            with self.subTest(skill=skill.parent.name):
+                self.assertEqual(len(references), 1)
+                path = references[0]
+                self.assertIn(path, published)
+                self.assertTrue((ROOT / (path + ".mdx")).is_file())
+                self.assertNotIn(path, urls)
+                urls.add(path)
+
     def test_legacy_urls_are_chooser_pages(self):
         for name in ("skills", "hooks"):
             content = (ROOT / "ia" / (name + ".mdx")).read_text(encoding="utf-8")

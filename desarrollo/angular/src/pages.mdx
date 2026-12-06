@@ -31,6 +31,25 @@ Guarda el componente y su plantilla en `src/pages/pages/<área>/`. Por ejemplo, 
 
 Si Pyme y Consultor ofrecen pantallas de soporte, cada área conserva su vista y su flujo. Ambas pueden reutilizar piezas generales como un modal o la paginación. Coloca el menú lateral y los componentes comunes a las áreas en `src/pages/components/`.
 
+~~~text
+src/pages/
+├── components/sidebar/
+└── pages/pyme/
+    ├── pyme.ts
+    ├── pyme.html
+    └── pages/
+        ├── support/
+        │   ├── support.ts
+        │   └── support.html
+        └── meetings/
+            ├── meetings.ts
+            ├── meetings.html
+            ├── content/meeting-detail/   # Vista con ruta propia
+            └── layout/meeting-list/     # Parte de la pantalla de reuniones
+~~~
+
+Usa `content/` para vistas relacionadas que el router puede abrir por separado, como el detalle de una reunión. Usa `layout/` para secciones que se renderizan dentro de una pantalla, como la lista de reuniones.
+
 ## Pantallas de raíz
 
 Ubica las vistas sin layout de área directamente por funcionalidad dentro de `src/pages/root/`. Por ejemplo, `root/landing/`, `root/auth/sign-in/` y `root/policy-privacy/`. Registra cada URL en el [archivo central de rutas](/desarrollo/angular/src/routes).

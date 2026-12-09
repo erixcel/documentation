@@ -39,6 +39,9 @@ def validate_service(path):
     # Regla 10: Response tipado, etapas numeradas y retorno único al final.
     errors.extend(_validate_service_response_stages(path, source))
 
+    # Regla 11: No existen Services auxiliares anidados dentro de módulos.
+    errors.extend(_validate_service_module_placement(path))
+
     return errors
 
 
@@ -348,3 +351,31 @@ def _service_method_is_void(source, name):
         r"\s*:\s*(?:void|Promise\s*<\s*void\s*>)\s*\{"
     )
     return bool(re.search(pattern, source, re.S))
+
+
+def _validate_service_module_placement(path):
+    """El Service de un módulo vive solo junto al Module de la misma base.
+
+    Services globales fuera de módulos pueden seguir existiendo según su ámbito;
+    una carpeta 'services' dentro de modules/ sin Module propio no crea
+    automáticamente un nuevo módulo.
+    """
+    for ancestor in path.parents:
+        if ancestor.name == "src":
+            break
+        modules = sorted(ancestor.glob("*.module.ts"))
+        if not modules:
+            continue
+        expected = ancestor / modules[0].name.replace(".module.ts", ".service.ts")
+        if path == expected:
+            return []
+        return [
+            "[service-placement] Service auxiliar fuera del nivel base: "
+            + str(path) + ". En módulos solo puede existir "
+            "<nombre>.service.ts junto a su Controller/Module. "
+            "Mueve la lógica sin DI a functions/*.function.ts con métodos "
+            "static y @TraceNode; las Queries y dependencias inyectadas "
+            "se coordinan desde el Service base. No elimines providers "
+            "ni cambies el comportamiento sin comprobar sus consumidores."
+        ]
+    return []

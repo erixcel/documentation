@@ -83,6 +83,15 @@ def source_files(root):
     for dirname, dirs, names in os.walk(root, followlinks=False):
         dirs[:] = [d for d in dirs if d not in SKIP and not d.startswith(".")]
         folder = Path(dirname)
+        # Detecta services/ vacíos dentro de módulos. No confundir una
+        # carpeta de submódulo legítima modules/services/services.module.ts.
+        if folder.name == "services":
+            for ancestor in folder.parents:
+                if ancestor.name == "src":
+                    break
+                if any(ancestor.glob("*.module.ts")):
+                    found[folder.relative_to(root).as_posix() + "/"] = folder
+                    break
         # Directory markers allow detecting creation/removal of even empty
         # directories inside a NestJS src/seeds/ folder.
         for ancestor in folder.parents:

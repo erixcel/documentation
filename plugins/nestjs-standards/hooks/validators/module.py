@@ -26,6 +26,9 @@ def validate_module(path):
     # Regla 6: Submódulos hijos deben estar agrupados en modules/.
     errors.extend(_validate_module_child_directories(path))
 
+    # Regla 7: Ningún módulo admite services/ ni Services auxiliares anidados.
+    errors.extend(_validate_module_no_nested_services(path))
+
     return errors
 
 
@@ -161,4 +164,50 @@ def _validate_module_child_directories(path):
         "(dto/, functions/, guards/, etc.) sí pueden permanecer "
         "como carpetas de responsabilidad. Conserva imports, "
         "providers, exports, rutas y tests al mover archivos."
+    ]
+
+
+def _validate_module_no_nested_services(path):
+    """Se prohíben services/ y *.service.ts privados fuera del Service base.
+
+    Cada módulo hijo dentro de modules/ se comprueba por separado, para no
+    confundir un submódulo legítimo llamado services con una carpeta auxiliar.
+    Detecta también carpetas services/ vacías.
+    """
+    if _is_root_app_module(path) or not path.name.endswith(".module.ts"):
+        return []
+    forbidden = []
+    skip = {"modules", "node_modules", "dist", "coverage", ".git"}
+    pending = [path.parent]
+    while pending:
+        folder = pending.pop()
+        try:
+            children = sorted(folder.iterdir(), key=lambda p: p.name)
+        except OSError:
+            continue
+        for child in children:
+            if child.is_symlink():
+                continue
+            if child.is_dir():
+                if child.name == "services":
+                    forbidden.append(child.relative_to(path.parent).as_posix() + "/")
+                elif child.name not in skip and not child.name.startswith("."):
+                    pending.append(child)
+            elif child.is_file() and child.name.endswith(".service.ts"):
+                # El único Service de este módulo es su hermano de igual base.
+                if child.parent != path.parent or child.name != path.name.replace(".module.ts", ".service.ts"):
+                    forbidden.append(child.relative_to(path.parent).as_posix())
+    if not forbidden:
+        return []
+    return [
+        "[module-no-services] No crees carpetas services/ ni Services "
+        "auxiliares dentro de un módulo: " + ", ".join(sorted(set(forbidden))) +
+        ". Mantén solo <modulo>.service.ts junto a <modulo>.controller.ts "
+        "y <modulo>.module.ts (Controller/Service opcionales). "
+        "Extrae bloques puros a functions/*.function.ts, con métodos static "
+        "y @TraceNode; conserva consultas, eventos y dependencias inyectadas "
+        "en el Service base/Queries. Si una clase requiere su propio "
+        "@Injectable y ciclo de vida, crea un submódulo real en "
+        "modules/<nombre>/, no un Service auxiliar. Antes de eliminar "
+        "providers, actualiza imports/exports y verifica comportamiento."
     ]

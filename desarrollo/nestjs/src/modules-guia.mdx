@@ -3,7 +3,7 @@ title: "modules"
 sidebarTitle: "modules"
 ---
 
-La carpeta `src/modules` agrupa funcionalidades por módulo. Cada módulo necesita su `<nombre>.module.ts`; **Controller y Service son opcionales** y solo se crean si la funcionalidad los requiere. Si existen, comparten el nombre base y no se permiten otros archivos hermanos. Esta convención se aplica también a otros módulos dentro de `src`, como `src/security/security.module.ts`. **La única excepción es `src/app.module.ts`**.
+La carpeta `src/modules` agrupa funcionalidades por módulo. Cada módulo necesita su `<nombre>.module.ts`; **Controller y Service son opcionales** y solo se crean si la funcionalidad los requiere. Si existen, comparten el nombre base y no se permiten otros archivos hermanos. **Ningún módulo puede tener una carpeta `services/` ni Services auxiliares anidados**: los bloques de negocio se encapsulan en `functions/*.function.ts` con métodos `static` y `@TraceNode`, mientras que el Service base conserva la inyección y coordina Queries y eventos. Esta convención se aplica también a otros módulos dentro de `src`, como `src/security/security.module.ts`. **La única excepción es `src/app.module.ts`**.
 
 ## Estructura recomendada
 
@@ -55,7 +55,7 @@ Los módulos principales permanecen en `src/modules/<nombre>/<nombre>.module.ts`
 
 Esta norma también se aplica a otros módulos como `src/security/security.module.ts`: un submódulo debe vivir en `src/security/modules/<nombre>/<nombre>.module.ts`. **Solo `src/app.module.ts` está exceptuado de las reglas estructurales de Module Validator.**
 
-No confundas un submódulo con una carpeta de responsabilidad. `dto/`, `functions/`, `guards/` o `config/` pueden ser carpetas hermanas de `<nombre>.module.ts` siempre que **no contengan otro `*.module.ts`**. Las carpetas de submódulos sí requieren su propio `<nombre>.module.ts` y pueden tener un Controller y/o Service opcionales.
+No confundas un submódulo con una carpeta de responsabilidad. `dto/`, `types/`, `functions/`, `guards/` o `config/` pueden ser carpetas hermanas de `<nombre>.module.ts` siempre que **no contengan otro `*.module.ts`**. Las carpetas de submódulos sí requieren su propio `<nombre>.module.ts` y pueden tener un Controller y/o Service opcionales.
 
 **Al reorganizar**, mueve las carpetas completas sin borrar código. Actualiza las rutas relativas, alias, imports, exports, providers y referencias de otros módulos; después ejecuta las pruebas de compilación y las correspondientes al proyecto. El Hook puede bloquear el cierre de Codex y pedir la corrección, pero no realiza los movimientos de archivos por sí mismo.
 
@@ -72,7 +72,7 @@ Para cualquier `*.module.ts` dentro de `src`, **excepto `src/app.module.ts`**, s
 | `auth.module.ts` + `session.service.ts` | No: nombre base distinto |
 | `auth.module.ts` + `auth.service.ts` + `jwt.config.ts` | No: archivo hermano adicional |
 
-No se permiten otros archivos en el mismo nivel, pero **sí subcarpetas** como `dto/`, `functions/` y `guards/`. **Los submódulos van únicamente en `modules/<nombre>/<nombre>.module.ts`** dentro del padre. Los módulos contenedores como `admin.module.ts` pueden componerse únicamente de imports a submódulos.
+No se permiten otros archivos en el mismo nivel, pero **sí subcarpetas de responsabilidad** como `dto/`, `types/`, `functions/` y `guards/`. **Se prohíbe `services/` y cualquier `*.service.ts` auxiliar anidado**. **Los submódulos van únicamente en `modules/<nombre>/<nombre>.module.ts`** dentro del padre. Los módulos contenedores como `admin.module.ts` pueden componerse únicamente de imports a submódulos.
 
 Para utilidades estáticas, crea una carpeta `functions/` y sigue las [convenciones de Functions](/desarrollo/nestjs/src/functions/index). Si otra clase necesita `@Injectable()` e inyección de dependencias, considera crear un submódulo propio; tampoco debes agregar Controllers o Services si no son necesarios.
 
@@ -83,9 +83,40 @@ Para utilidades estáticas, crea una carpeta `functions/` y sigue las [convencio
 | Archivo | Responsabilidad |
 | --- | --- |
 | `*.controller.ts` | Define rutas, métodos HTTP, guards y documentación Swagger. **Sin lógica de negocio**. |
-| `*.service.ts` | Implementa validaciones, reglas de negocio, sanitización y coordinación de queries. Para operaciones atómicas de varias tablas invoca una `TransctQuery` sin abrir transacciones directamente. |
+| `<nombre>.service.ts` | Orquesta los métodos de endpoints, mantiene la inyección de Queries/providers y construye `response` por etapas numeradas. Para varias tablas delega en una `TransctQuery`. **No acumula lógica auxiliar ni métodos adicionales.** |
+| `functions/*.function.ts` | Bloques atómicos de validación, transformación y cálculos con métodos `static` y `@TraceNode`. **Sin `@Injectable`, DI, tablas ni consultas.** |
 | `*.module.ts` | Registra controllers, providers e imports/exports de NestJS. |
 | `dto/*.dto.ts` | Tipos de petición y respuesta, validaciones y documentación Swagger de los endpoints. |
+
+## Regla: solo Service base; prohibida la carpeta services/
+
+En un módulo como `pyme-meeting`, el único Service permitido es `pyme-meeting.service.ts` **junto** a `pyme-meeting.module.ts` y `pyme-meeting.controller.ts`. El Controller y el Service base son opcionales cuando no se necesitan. No crees `services/` dentro de un módulo, ni `*.service.ts` auxiliares en `functions/`, `helpers/` u otra subcarpeta. La misma regla se aplica recursivamente a cada submódulo real dentro de `modules/<nombre>/`, que puede tener **su propio** Service base.
+
+~~~text
+src/modules/pyme-meeting/
+├── pyme-meeting.module.ts
+├── pyme-meeting.controller.ts
+├── pyme-meeting.service.ts
+├── dto/
+├── types/
+├── functions/
+│   ├── consultant-fee.function.ts
+│   ├── hubsme-deposit-to-consultant.function.ts
+│   └── pyme-meeting.function.ts
+└── modules/                                # Solo si hay submódulos reales
+    └── notification/
+        ├── notification.module.ts
+        └── notification.service.ts         # Service base de notification
+~~~
+
+Una `Function` implementa un bloque de responsabilidad única mediante **métodos estáticos, sin estado compartido**, con `@TraceNode({ name: '...', type: 'method' })` en cada método. No conviertas mecánicamente una clase `@Injectable` en una clase `Function` si necesita dependencias de NestJS, estado por solicitud, transacciones, eventos externos o integración HTTP. La migración se hace por responsabilidades:
+
+1. Mueve **validaciones, cálculos y transformaciones puras** a `functions/*.function.ts`, sin `@Injectable()`.
+2. Mantén **consultas, persistencia, efectos y dependencias inyectadas** coordinadas por el **Service base**, delegando el acceso SQL a Queries y las transacciones a `TransctQuery`.
+3. Si un colaborador requiere DI, estado o un ciclo de vida propio imposible de representar en una Function pura, reorganízalo como **submódulo real** bajo `modules/<nombre>/`, o coordínalo mediante providers existentes. No lo escondas en `functions/` como otro Service.
+4. Actualiza **providers, imports, exports, inyección del constructor, mocks y pruebas**, y conserva los límites transaccionales, el orden de los eventos, la verificación de firmas y la idempotencia de webhooks. No borres dependencias solamente para satisfacer el Hook.
+
+**Validación automática:** Module Validator detecta carpetas `services/` (incluso vacías) y Services anidados; Service Validator rechaza un `*.service.ts` auxiliar dentro del ámbito del módulo. Function Validator ya exige clase `NombreFunction`, métodos `static` y `@TraceNode`. Son validaciones de estructura: la atomicidad semántica y la seguridad de los efectos se revisan mediante pruebas.
 
 ## Regla: exactamente un DTO por método
 
@@ -99,7 +130,7 @@ Esta es una convención estricta de Erixcel, no una regla general de NestJS.
 
 ## Regla nueva: Services delgados y lógica dividida en bloques estáticos
 
-Cuando un módulo tiene `<nombre>.controller.ts` y `<nombre>.service.ts`, los métodos del Service deben tener **exactamente los mismos nombres que los endpoints del Controller hermano** (exceptuando el constructor). Por ejemplo, `list()` en el Controller delega a `this.orderService.list()` y se implementa como `list()` en el Service; no uses `findAllPaginated()` en el Service si el endpoint se llama `list()`. No agregues métodos auxiliares `private`, `public` o `protected` al Service: las operaciones adicionales se agrupan en `functions/*.function.ts`. Si un módulo únicamente tiene Service (sin Controller), sigue siendo un provider válido y no se exige un endpoint inexistente.
+Cuando un módulo tiene `<nombre>.controller.ts` y `<nombre>.service.ts`, los métodos del Service deben tener **exactamente los mismos nombres que los endpoints del Controller hermano** (exceptuando el constructor). Por ejemplo, `list()` en el Controller delega a `this.orderService.list()` y se implementa como `list()` en el Service; no uses `findAllPaginated()` en el Service si el endpoint se llama `list()`. No agregues métodos auxiliares `private`, `public` o `protected` al Service: las operaciones adicionales se agrupan en `functions/*.function.ts`. Si un módulo únicamente tiene su Service **base** (sin Controller), sigue siendo un provider válido y no se exige un endpoint inexistente. Ni en ese caso se permite una carpeta `services/` auxiliar.
 
 El Service permanece como **orquestador**: conserva inyección de Queries y otros providers, llamadas con `await`, preparación mínima de argumentos y el resultado. Las **transformaciones**, comprobaciones condicionales, bucles, ordenaciones y manejo de errores de negocio se distribuyen en bloques de responsabilidad independiente: clases `<Nombre>Function` con métodos `static` decorados con `@TraceNode({ name: '...', type: 'method' })`. Estas Functions no deben depender de inyección de NestJS ni ejecutar Drizzle: una Query se encarga de la base de datos.
 
@@ -339,9 +370,9 @@ export class UserController {
 
 Cada `<nombre>.service.ts` contiene **solo imports (también `import type`), decoradores de clase y exactamente una clase `export class <Nombre>Service` anotada con `@Injectable()`**. `export default class` con nombre explícito también es admisible. No declares ningún otro elemento independiente a nivel del módulo: `type`, `interface`, `enum`, `namespace`, `const`, `let`, `var`, funciones o clases auxiliares, ni `export type`, `export {...}` u otros reexports. **No se admiten definiciones `type` o `interface` dentro del propio archivo Service**, aunque sean solo para consumo local.
 
-Dentro de la clase sí se permiten constructores, propiedades de instancia o estáticas, getters, métodos públicos/privados, funciones flecha como propiedades, variables locales `const`/`let` dentro de métodos, parámetros genéricos, anotaciones de tipos y lógica de negocio. Las anotaciones `Promise<MiTipo>` o `typeof` no equivalen a declaraciones `type`.
+Dentro de la clase se permiten constructor, dependencias inyectadas, propiedades para coordinación, variables locales, parámetros genéricos y anotaciones de tipos. **Si el Service tiene Controller hermano, sus métodos deben corresponder a los endpoints: sin métodos privados auxiliares ni lógica de negocio extensa.** Lleva los bloques atómicos a `functions/` y conserva en el Service las consultas y efectos necesarios. Las anotaciones `Promise<MiTipo>` o `typeof` no equivalen a declaraciones `type`.
 
-Cuando un servicio tiene contratos como `MercadoPagoTokenResponse` o `AccessTokenResult`, **extrae las declaraciones** a los DTO/contratos apropiados según su alcance, o reutiliza tipos ya existentes; actualiza los imports y consumidores. Las utilidades independientes no van como `const` fuera de la clase: pon la lógica realmente propia del servicio en métodos privados o utiliza las convenciones de `functions/` para utilidades independientes. No elimines tipos ni alteres comportamiento para satisfacer el Hook.
+Cuando un servicio tiene contratos como `MercadoPagoTokenResponse` o `AccessTokenResult`, **extrae las declaraciones** a los DTO/contratos apropiados según su alcance, o reutiliza tipos ya existentes; actualiza los imports y consumidores. Las utilidades independientes no van como `const` fuera de la clase: extrae los bloques auxiliares a `functions/*.function.ts` con métodos estáticos trazables, sin generar Services dentro de subcarpetas. No elimines tipos ni alteres comportamiento para satisfacer el Hook.
 
 ```typescript user.service.ts
 import { Injectable } from '@nestjs/common';
@@ -364,81 +395,54 @@ export class UserService {
 
 El **Service Validator** detecta declaraciones a nivel de archivo mediante el analizador léxico que ignora comentarios y textos entre comillas, y conserva las validaciones existentes sobre `@Injectable()`, Queries, Drizzle y decoradores HTTP. No ejecuta TypeScript ni reemplaza `tsc` o las pruebas.
 
-### user.service.ts
+### user.service.ts — coordinación de endpoints
 
-Aquí sí se coloca la **lógica de negocio**: verificar existencia, preparar datos, procesar errores y llamar al query de su tabla. `@Trace({ name: 'user', type: 'service' })` identifica cada operación del servicio.
+Este fragmento muestra el método `findAll`; los demás endpoints del Controller también tienen su método homónimo en el mismo Service base. La lógica auxiliar no se implementa en otros `*.service.ts` ni en métodos privados: se traslada a Functions trazables. Los tipos y los DTO reales deben ajustarse al contrato del proyecto.
 
-```typescript user.service.ts
-import { Injectable, NotFoundException } from '@nestjs/common';
+~~~typescript user.service.ts
+import { Injectable } from '@nestjs/common';
 import { Trace } from '@erixcel/traceflow';
-import * as bcrypt from 'bcrypt';
 import { UserQuery } from '@queries/user/user.query';
-import { PaginationFunction } from '@functions/pagination.function';
-import { StringFunction } from '@functions/string.function';
-import { DbErrorFunction } from '@functions/db-error.function';
-import { UserCreateDto } from './dto/user-create.dto';
-import { UserUpdateDto } from './dto/user-update.dto';
-import { UserListFiltersDto } from './dto/user-list.dto';
+import { UserFunction } from './functions/user.function';
+import type { UserListResult } from './types/user-list-result.type';
+import type { UserListFiltersDto } from './dto/user-list.dto';
 
 @Injectable()
 export class UserService {
   constructor(private readonly userQuery: UserQuery) {}
 
-  @Trace({ name: 'user', type: 'service' })
-  async findAll(filters: UserListFiltersDto) {
-    const { page = 1, limit = 10, search, role, isActive } = filters;
-    const { data, total } = await this.userQuery.findAllPaginated(page, limit, { search, role, isActive });
-    const usuarios = data.map(({ password, ...usuario }) => usuario);
-    return { data: usuarios, meta: PaginationFunction.createPaginationMeta(total, page, limit) };
+  @Trace({ name: 'user.findAll', type: 'service' })
+  async findAll(filters: UserListFiltersDto): Promise<UserListResult> {
+    let response: UserListResult = { data: [], meta: { total: 0 } };
+
+    // 1. Consultar usuarios
+    const rows = await this.userQuery.findAllPaginated(filters);
+
+    // 2. Transformar el resultado sin exponer datos sensibles
+    response = UserFunction.toListResult(rows);
+
+    return response;
   }
 
-  @Trace({ name: 'user', type: 'service' })
-  async findOne(id: number) {
-    const usuario = await this.userQuery.findOne(id);
-    if (!usuario) throw new NotFoundException('Usuario no encontrado');
-    const { password, ...resultado } = usuario;
-    return resultado;
-  }
+  // findOne(), create(), update() y delete() mantienen el mismo patrón
+  // con métodos homónimos a los del Controller.
+}
+~~~
 
-  @Trace({ name: 'user', type: 'service' })
-  async create(dto: UserCreateDto) {
-    try {
-      const data = StringFunction.sanitizeStringFields(dto);
-      const password = await bcrypt.hash(data.password, 10);
-      const usuario = await this.userQuery.create({ ...data, password });
-      const { password: hash, ...resultado } = usuario;
-      return resultado;
-    } catch (error) {
-      DbErrorFunction.handleDbError(error);
-    }
-  }
+~~~typescript functions/user.function.ts
+import { TraceNode } from '@erixcel/traceflow';
+import type { UserListResult } from '../types/user-list-result.type';
 
-  @Trace({ name: 'user', type: 'service' })
-  async update(id: number, dto: UserUpdateDto) {
-    await this.findOne(id);
-    try {
-      const data = StringFunction.sanitizeStringFields(dto);
-      const changes = {
-        ...data,
-        ...(data.password ? { password: await bcrypt.hash(data.password, 10) } : {}),
-      };
-      const usuario = await this.userQuery.update(id, changes);
-      const { password, ...resultado } = usuario;
-      return resultado;
-    } catch (error) {
-      DbErrorFunction.handleDbError(error);
-    }
-  }
-
-  @Trace({ name: 'user', type: 'service' })
-  async delete(id: number) {
-    await this.findOne(id);
-    const usuario = await this.userQuery.delete(id);
-    const { password, ...resultado } = usuario;
-    return resultado;
+export class UserFunction {
+  @TraceNode({ name: 'user.toListResult', type: 'method' })
+  static toListResult(rows: UserListQueryResult): UserListResult {
+    const data = rows.data.map(({ password, ...user }) => user);
+    return { data, meta: { total: rows.total } };
   }
 }
-```
+~~~
+
+En el ejemplo, `UserListQueryResult` es un contrato interno del Query que debe importarse desde `types/`; se omiten sus propiedades para centrarse en las responsabilidades. La Function **no tiene inyección** ni realiza consultas: normaliza el resultado de una Query. El Service principal conserva el constructor y los métodos del Controller.
 
 ### user.module.ts
 

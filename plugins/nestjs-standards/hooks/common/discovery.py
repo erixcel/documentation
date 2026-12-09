@@ -68,6 +68,8 @@ def source_files(root):
                 return True
         if section == "dto":
             return name.endswith(".dto.ts")
+        if section == "types":
+            return name.endswith(".ts")
         if section == "functions":
             return name.endswith(".function.ts")
         if section == "db" and len(tail) >= 3 and tail[1] == "tables":

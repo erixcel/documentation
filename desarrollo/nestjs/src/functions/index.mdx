@@ -40,6 +40,12 @@ El ejemplo de arriba muestra el **patrón de nombre, clase y decorador**, no una
 | [`pagination.function.ts`](/desarrollo/nestjs/src/functions/pagination-function) | Metadatos de páginas: total, límite y navegación. |
 | [`string.function.ts`](/desarrollo/nestjs/src/functions/string-function) | Sanitización recursiva de cadenas con exclusiones. |
 
+## Bloques estáticos para Services delgados
+
+Cada módulo puede crear `functions/` junto a su `dto/` y `types/` para alojar **bloques independientes de negocio**, sin dependencia de instancias inyectadas. Un `OrderFunction.normalize(...)` puede transformar resultados obtenidos por `OrderQuery`; el Service se limita a coordinar las llamadas. Cada Function utiliza una clase `NombreFunction`, métodos `static` y `@TraceNode` obligatorio. No declares `const` estáticas a nivel del archivo ni metas transacciones/Queries dentro de Functions.
+
+Los tipos internos que se comparten entre Service y Functions viven en `../types/*.type.ts`. Si una Function se comparte entre varios módulos, muévela al ámbito común apropiado, como `src/functions/`, y ajusta imports. No conviertas cada instrucción trivial en una Function: separa los bloques de transformación o validación significativos.
+
 ## Uso en módulos
 
 Los services pueden apoyarse en estas clases para **sanitizar entradas**, crear `meta` de paginación o normalizar errores. En una operación de negocio, el service decide cuándo llamarlas; la utility solo resuelve su tarea concreta.

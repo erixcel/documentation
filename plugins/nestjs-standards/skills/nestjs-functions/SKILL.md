@@ -26,6 +26,10 @@ Aplica a utilidades compartidas `src/functions/*.function.ts` y utilidades local
 5. Valida los archivos cambiados con las comprobaciones disponibles en el proyecto. Explica qué reglas se aplicaron y qué no se pudo verificar.
 6. Si GitHub no está accesible, intenta leer el mismo archivo en un checkout local actualizado de `erixcel/documentation` y aclara si su versión puede estar desactualizada. Si no puedes leer ninguna fuente confiable, **no inventes normas**: informa el impedimento y solicita el documento.
 
+## Uso obligatorio cuando el Service tiene lógica de negocio
+
+Cuando un Service vinculado a un Controller requiera ramas, bucles, normalización, validaciones de negocio o transformaciones de arrays, divídelas en bloques `NombreFunction.metodo(...)` con métodos `static` y `@TraceNode({ name, type: 'method' })`. El Service conserva solo los métodos de endpoints, la coordinación e inyección de Queries. Crea `functions/` dentro del módulo cuando es privado; para compartidos usa el ancestro común más cercano. Los contratos internos pueden vivir en `types/*.type.ts`; no los declares dentro de las Functions. Las Functions no acceden directamente a la base de datos ni dependen de providers inyectados.
+
 ## Puntos de atención
 
 **Regla estricta de los .function.ts:** solo imports y exactamente una clase `<Nombre>Function`. No declares `type`, `interface`, `const` ni funciones independientes de la clase. Importa los tipos desde otros archivos si necesitas contratos, conservando la API pública. **Todos** los métodos, incluidos auxiliares y privados, deben ser `static` y llevar `@TraceNode({ name: '...', type: 'method' })` importado desde `@erixcel/traceflow`. En estos archivos no uses el decorador antiguo `@Trace` ni `from 'traceflow'`.

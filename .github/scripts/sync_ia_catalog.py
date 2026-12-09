@@ -19,6 +19,7 @@ SKILL_CARD_DETAILS = {
     "nestjs-functions": {
         "description": "Define utilidades reutilizables en archivos `.function.ts`."
     },
+    "nestjs-types": {"description": "Define contratos internos `types/*.type.ts` separados de DTOs HTTP."},
     "nestjs-global-dto": {
         "description": "Define los DTO compartidos por diferentes módulos."
     },
@@ -141,7 +142,8 @@ HOOK_DESCRIPTIONS = {
     "validate-query.py": "Una clase por `.query.ts`; separa consultas simples y JOIN.",
     "validate-core.py": "Valida las funciones setup de `.core.ts` y su integración.",
     "validate-controller.py": "Valida `.controller.ts`: decoradores HTTP, Swagger y delegación al Service.",
-    "validate-service.py": "Valida `.service.ts`: una clase Service exportada sin tipos o helpers a nivel superior; acceso a datos mediante Queries.",
+    "validate-service.py": "Valida `.service.ts`: métodos correspondientes a endpoints del Controller y bloques de lógica en Functions estáticas; datos mediante Queries.",
+    "validate-type.py": "Valida `types/*.type.ts`: contratos internos type/interface sin lógica ejecutable.",
     "validate-module.py": "Valida `.module.ts`: archivos hermanos y submódulos agrupados en `modules/`; solo `app.module.ts` exceptuado.",
     "validate-dto.py": "Valida `.dto.ts`: contratos, trazabilidad y separación de capas.",
     "validate-function.py": "Valida `.function.ts`: una clase sin types/interfaces sueltos; métodos static con `@TraceNode`.",

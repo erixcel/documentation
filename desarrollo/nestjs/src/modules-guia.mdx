@@ -97,6 +97,72 @@ Si existen archivos como `auth.dto.ts` que contienen contratos usados, **primero
 
 Esta es una convención estricta de Erixcel, no una regla general de NestJS.
 
+## Regla nueva: Services delgados y lógica dividida en bloques estáticos
+
+Cuando un módulo tiene `<nombre>.controller.ts` y `<nombre>.service.ts`, los métodos del Service deben tener **exactamente los mismos nombres que los endpoints del Controller hermano** (exceptuando el constructor). Por ejemplo, `list()` en el Controller delega a `this.orderService.list()` y se implementa como `list()` en el Service; no uses `findAllPaginated()` en el Service si el endpoint se llama `list()`. No agregues métodos auxiliares `private`, `public` o `protected` al Service: las operaciones adicionales se agrupan en `functions/*.function.ts`. Si un módulo únicamente tiene Service (sin Controller), sigue siendo un provider válido y no se exige un endpoint inexistente.
+
+El Service permanece como **orquestador**: conserva inyección de Queries y otros providers, llamadas con `await`, preparación mínima de argumentos y el resultado. Las **transformaciones**, comprobaciones condicionales, bucles, ordenaciones y manejo de errores de negocio se distribuyen en bloques de responsabilidad independiente: clases `<Nombre>Function` con métodos `static` decorados con `@TraceNode({ name: '...', type: 'method' })`. Estas Functions no deben depender de inyección de NestJS ni ejecutar Drizzle: una Query se encarga de la base de datos.
+
+Una nueva carpeta `types/` contiene los tipos **internos** que necesitan Service, Query o Functions sin pertenecer al contrato de una petición HTTP. Usa `<nombre>.type.ts` (por ejemplo, `order-result.type.ts`) con declaraciones `type` o `interface`, nunca código ejecutable. Reserva `dto/` para entrada, filtros, validación y salida HTTP. Crea `types/` y `functions/` solo cuando realmente se requieran, sin carpetas vacías obligatorias. Comparte recursos subiéndolos al ancestro común más pequeño y actualizando imports; no dupliques las mismas definiciones en varios módulos.
+
+~~~text
+src/modules/order/
+├── order.module.ts
+├── order.controller.ts
+├── order.service.ts
+├── dto/
+│   ├── list.dto.ts
+│   └── create.dto.ts
+├── types/
+│   └── order-result.type.ts
+└── functions/
+    └── order.function.ts
+~~~
+
+**Controller:**
+
+~~~typescript
+@Get('list')
+@ApiOperation({ summary: 'List orders' })
+@ApiResponse({ status: 200, type: OrderListDto })
+@ApiResponse({ status: 400, type: HttpErrorDto })
+@TraceNode({ name: 'list', type: 'controller' })
+list() {
+  return this.orderService.list();
+}
+~~~
+
+**Service:**
+
+~~~typescript
+@Injectable()
+export class OrderService {
+  constructor(private readonly orderQuery: OrderQuery) {}
+
+  @Trace({ name: 'list', type: 'service' })
+  async list(): Promise<OrderResult[]> {
+    const rows = await this.orderQuery.findAll();
+    return OrderFunction.normalize(rows);
+  }
+}
+~~~
+
+**Function:**
+
+~~~typescript
+import { TraceNode } from '@erixcel/traceflow';
+import type { OrderResult } from '../types/order-result.type';
+
+export class OrderFunction {
+  @TraceNode({ name: 'Normalize orders', type: 'method' })
+  static normalize(rows: RawOrder[]): OrderResult[] {
+    return rows.map(row => ({ id: row.id, label: String(row.name).trim() }));
+  }
+}
+~~~
+
+El **Service Validator** comprueba la correspondencia de nombres con el Controller hermano, rechaza métodos extra y señala bloques `if/for/while/switch/try` y transformaciones `.map/.filter/.reduce/.sort/.flatMap` dentro de Services de endpoints. El **Type Validator** comprueba sufijos y declaraciones de `types/*.type.ts`; el **Function Validator** comprueba nombres, métodos estáticos y TraceNode. Son verificaciones estáticas, no una prueba formal de equivalencia de negocio: Codex debe preservar firmas, tipado, transacciones, control de errores y comportamiento mediante tests. Si el Service solo delega a una Query y no tiene transformaciones, no necesita crear una Function artificial.
+
 ## Reglas obligatorias para controllers
 
 1. **Por defecto, un endpoint = una sola instrucción:** `return this.servicio.metodo(...)`. No ejecutar consultas, conversiones, validaciones ni otras operaciones dentro del Controller. **Única excepción:** un webhook puede anteponer una línea que envía una respuesta HTTP explícita y luego ejecutar `return this.webhookService.metodo(...)`. Consulta el ejemplo de webhook más abajo.
@@ -195,7 +261,7 @@ export class UserController {
   @ApiResponse({ status: 400, type: HttpErrorDto })
   @TraceNode({ name: 'Listar usuarios', type: 'controller' })
   findAll(@Query() filters: UserListFiltersDto) {
-    return this.userService.findAllPaginated(filters);
+    return this.userService.findAll(filters);
   }
 
   @Get('find-one/:id')
@@ -289,7 +355,7 @@ export class UserService {
   constructor(private readonly userQuery: UserQuery) {}
 
   @Trace({ name: 'user', type: 'service' })
-  async findAllPaginated(filters: UserListFiltersDto) {
+  async findAll(filters: UserListFiltersDto) {
     const { page = 1, limit = 10, search, role, isActive } = filters;
     const { data, total } = await this.userQuery.findAllPaginated(page, limit, { search, role, isActive });
     const usuarios = data.map(({ password, ...usuario }) => usuario);

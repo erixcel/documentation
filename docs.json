@@ -129,6 +129,7 @@
                     "root": "desarrollo/nestjs/src/functions/index",
                     "directory": "card"
                   },
+                  "desarrollo/nestjs/src/types/index",
                   "desarrollo/nestjs/src/modules-guia",
                   "desarrollo/nestjs/src/queries-guia",
                   "desarrollo/nestjs/src/seeds-guia",

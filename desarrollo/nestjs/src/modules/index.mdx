@@ -50,6 +50,12 @@ El conjunto mínimo de una funcionalidad incluye `*.controller.ts`, `*.service.t
 5. **Parámetros y resultados tipados:** usa DTOs en lugar de `any` y no dupliques definiciones complejas dentro del controller.
 6. **Rutas protegidas:** aplica `@UseGuards` y `@ApiBearerAuth` donde la ruta requiera autenticación; no expongas rutas públicas o privadas por accidente.
 
+## Correspondencia Controller → Service y Functions
+
+Los métodos públicos del Service de un módulo con Controller deben corresponder **uno a uno, por nombre, a los handlers HTTP del Controller hermano**. Por ejemplo, `list()` delega a `this.orderService.list()`. No deben existir helpers privados ni métodos de negocio adicionales dentro del Service: mueve procesamiento, ramas y transformaciones reutilizables a `functions/*.function.ts`, donde `NombreFunction` los encapsula en métodos `static` con `@TraceNode`. El Service conserva inyección, consultas mediante Queries, coordinación y retorno. En módulos sin Controller, el Service puede seguir siendo un provider interno sin endpoint asociado.
+
+Los contratos internos van a `types/*.type.ts`; `dto/` permanece para contratos y validaciones HTTP. Las carpetas `types/` y `functions/` son opcionales según complejidad. Consulta [la guía de módulos](/desarrollo/nestjs/src/modules-guia) y [types](/desarrollo/nestjs/src/types/index).
+
 ## Services: reglas obligatorias
 
 1. Inyecta las clases `Query` pertinentes; toda lectura/escritura a PostgreSQL se efectúa en `src/queries`.

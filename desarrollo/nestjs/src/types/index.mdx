@@ -1,0 +1,40 @@
+---
+title: "types"
+sidebarTitle: "types"
+description: "Contratos internos TypeScript por ámbito para Services, Queries y Functions de NestJS."
+---
+
+Los módulos de Erixcel NestJS pueden utilizar `types/` junto a `dto/` y `functions/`. A diferencia de los DTO, los tipos de esta carpeta describen **contratos internos**, sin validaciones HTTP, Swagger ni acceso a base de datos.
+
+## Organización y sufijo
+
+~~~text
+src/modules/order/
+├── order.module.ts
+├── order.controller.ts
+├── order.service.ts
+├── dto/
+│   ├── list.dto.ts
+│   └── create.dto.ts
+├── types/
+│   └── order-result.type.ts
+└── functions/
+    └── order.function.ts
+~~~
+
+Cada archivo `*.type.ts` usa kebab-case y contiene únicamente imports y declaraciones `type` o `interface`, incluidas exportaciones de contratos. No mezcles `class`, `const`, `enum`, funciones ni lógica ejecutable. Se pueden agrupar varios tipos relacionados en el mismo archivo.
+
+~~~typescript order-result.type.ts
+export type OrderStatus = 'pending' | 'completed';
+
+export interface OrderResult {
+  id: string;
+  status: OrderStatus;
+}
+~~~
+
+Los tipos privados de un único módulo se mantienen en `src/modules/<nombre>/types/`; cuando varios módulos los utilizan, muévelos al ámbito común compartido, como `src/types/`, y actualiza imports. No dupliques tipos privados ni los reexportes innecesariamente mediante archivos `index.ts`. Crea la carpeta `types/` solo si necesitas contratos de ese tipo; no se obliga a crear carpetas vacías.
+
+## Validación
+
+**Type Validator** verifica el sufijo, la presencia de declaraciones y la ausencia de código ejecutable. **Service Validator** exige correspondencia de métodos del Service con el Controller hermano y extrae bloques de negocio a `functions/*.function.ts` cuando corresponda. Estas son comprobaciones estáticas, no sustituyen `tsc` ni tests. Para contratos HTTP, utiliza `dto/*.dto.ts` en lugar de `types/*.type.ts`.

@@ -55,6 +55,8 @@ def source_files(root):
         if section == "core":
             return name.endswith(".core.ts") and len(tail) == 2
         if section == "modules":
+            if name.endswith(".ts") and "types" in tail[1:-1]:
+                return True
             if name.endswith((".controller.ts", ".service.ts", ".module.ts")):
                 return True
             if name.endswith(".dto.ts"):
@@ -66,6 +68,8 @@ def source_files(root):
                 return True
         if section == "dto":
             return name.endswith(".dto.ts")
+        if section == "types":
+            return name.endswith(".ts")
         if section == "functions":
             return name.endswith(".function.ts")
         if section == "db" and len(tail) >= 3 and tail[1] == "tables":

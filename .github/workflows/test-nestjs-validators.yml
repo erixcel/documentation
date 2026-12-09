@@ -27,3 +27,5 @@ jobs:
         run: python3 -m compileall -q plugins/nestjs-standards/hooks
       - name: Execute lifecycle tests
         run: python3 -m unittest discover -s plugins/nestjs-standards/tests -p "test_*.py" -v
+      - name: Verify IA plugin catalogs and counts
+        run: python3 .github/scripts/test_ia_catalog.py

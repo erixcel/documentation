@@ -59,6 +59,12 @@
           },
           {
             "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/validate-type.py\"",
+            "timeout": 45,
+            "statusMessage": "Type Validator - Erixcel"
+          },
+          {
+            "type": "command",
             "command": "python3 \"${PLUGIN_ROOT}/hooks/validate-table.py\"",
             "timeout": 45,
             "statusMessage": "Table Validator - Erixcel"

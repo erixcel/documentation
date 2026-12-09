@@ -1,13 +1,13 @@
 # Erixcel NestJS
 
-Plugin de Codex Desktop que agrupa **9 Skills** y **12 Hooks de validación** en una sola instalación.
+Plugin de Codex Desktop que agrupa **10 Skills** y **13 Hooks de validación** en una sola instalación.
 
 ## Contenido
 
 ```text
 plugins/nestjs-standards/
 ├── .codex-plugin/plugin.json
-├── skills/                       # 9 Skills
+├── skills/                       # 10 Skills
 ├── hooks/
 │   ├── hooks.json
 │   ├── detect-changes.py          # UserPromptSubmit
@@ -18,6 +18,7 @@ plugins/nestjs-standards/
 │   ├── validate-module.py
 │   ├── validate-dto.py
 │   ├── validate-function.py
+│   ├── validate-type.py
 │   ├── validate-table.py
 │   ├── validate-seed.py
 │   ├── validate-script.py
@@ -30,6 +31,8 @@ plugins/nestjs-standards/
     └── test_extended_hooks.py
 ```
 
+La Skill `nestjs-types` documenta los contratos internos de `types/`, separándolos de los DTO HTTP. Las carpetas `types/` y `functions/` son opcionales cuando no hay contratos ni bloques complejos.
+
 Las Skills consultan las páginas de [documentación de Erixcel](https://docs.erixcel.com/desarrollo/nestjs/creacion-proyecto) como fuente de verdad.
 
 La Skill específica **`nestjs-queries`** complementa `nestjs-db`, consulta la guía `queries-guia.mdx` y reutiliza el **Query Validator** existente; no incorpora un Hook adicional.
@@ -39,13 +42,14 @@ La Skill específica **`nestjs-queries`** complementa `nestjs-db`, consulta la g
 ### Antes de comenzar (1)
 - **Detect Changes** (`UserPromptSubmit`): registra archivos vigilados de NestJS al iniciar cada turno.
 
-### Al terminar (11)
+### Al terminar (12)
 - **Query Validator** (`*.query.ts`, `*-transct.db.ts`): una sola clase por archivo; separación de CRUD, JOIN de lectura y transacciones autónomas con tabla principal, tx y sin otras Queries.
 - **Core Validator** (`*.core.ts`): función única `setupNombre(app)` e integración en `main.ts`.
 - **Controller Validator** (`*.controller.ts`): clases Controller, decoradores Swagger/TraceNode, delegación directa al Service y un DTO `<metodo-en-kebab-case>.dto.ts` por cada método (excepto `constructor`). Solo esos DTO deben existir en el directorio `dto/`; revisa también cambios en los propios DTO.
-- **Service Validator** (`*.service.ts`): exactamente una clase Service exportada con `@Injectable()`; admite imports y decoradores, prohíbe `type`, `interface`, otras constantes y funciones fuera de la clase; el acceso a datos va mediante Queries.
+- **Service Validator** (`*.service.ts`): una sola clase `@Injectable()`; en módulos con Controller hermano, coincide con sus endpoints por nombre y no admite helpers extra. Delega ramas y transformaciones a Functions estáticas; Queries para datos. En módulos sin Controller, permite Services internos.
 - **Module Validator** (`*.module.ts`): clase Module y metadatos; dentro de `src/modules/**` solo el `<nombre>.module.ts` es obligatorio. `<nombre>.controller.ts` y `<nombre>.service.ts` son **opcionales**, pero deben compartir su base y no deben existir otros archivos hermanos. Admite subcarpetas de responsabilidad; todo submódulo debe agruparse recursivamente en `modules/<nombre>/<nombre>.module.ts` dentro del padre, nunca como una carpeta suelta junto a su `.module.ts`. Utiliza `functions/*.function.ts` para utilidades estáticas y submódulos para servicios adicionales con DI. El Hook revisa altas, ediciones y bajas de archivos hermanos. **La única excepción es `src/app.module.ts`**. `src/security/security.module.ts` y los demás módulos dentro de `src` también cumplen la regla; mueve Guards, configuración y servicios adicionales a subcarpetas o submódulos preservando imports y DI.
 - **DTO Validator** (`*.dto.ts`): clases Dto, trazabilidad y ausencia de lógica de BD.
+- **Type Validator** (`types/*.ts`): exige sufijo `.type.ts`, declara solo `type`/`interface` sin código ejecutable; separa contratos internos de DTO HTTP.
 - **Function Validator** (`*.function.ts`): una sola clase exportada y exclusivamente imports a nivel superior, sin tipos/interfaces/constantes o funciones sueltas. Cada método, también privado, debe ser `static` y llevar `@TraceNode({ name, type: 'method' })` desde `@erixcel/traceflow`.
 - **Table Validator** (`*.table.ts`): una tabla exportada `pgTable`, `pgEnum` permitidos, tres campos de auditoría con `timestamp(...)` directo; prohíbe helpers `const`, `type` e `interface` dentro de las tablas.
 - **Seed Validator** (`src/seeds/**`): carpeta plana con solo `*.seed.ts`, sin subcarpetas, JSON ni archivos auxiliares. Cada seed permite imports y una única función exportada `seedNombre(...)` para una tabla, sin `type`/`interface` ni declaraciones independientes. Los datos y constantes van dentro de la función; no se necesita TraceFlow. Detect Changes también registra creaciones, cambios y eliminaciones de cualquier archivo o carpeta de `src/seeds/`, incluso carpetas vacías.
@@ -60,7 +64,7 @@ El plugin no modifica código por sí solo. El validador es **estático y heurí
 
 ## Instalación / actualización
 
-En **Codex Desktop → Settings → Plugins**, actualiza el marketplace `erixcel/documentation` y después **actualiza o reinstala Erixcel NestJS**. Abre **Settings → Hooks** para revisar, confiar y activar individualmente los doce comandos.
+En **Codex Desktop → Settings → Plugins**, actualiza el marketplace `erixcel/documentation` y después **actualiza o reinstala Erixcel NestJS**. Abre **Settings → Hooks** para revisar, confiar y activar individualmente los trece comandos.
 
 Si instalaste por separado el antiguo **Erixcel NestJS Validators**, desinstálalo para que sus Hooks no se ejecuten dos veces.
 

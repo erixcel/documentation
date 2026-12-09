@@ -36,6 +36,9 @@ def validate_service(path):
     # Regla 9: La lógica por bloques vive en Functions estáticas, no en el Service.
     errors.extend(_validate_service_blocks(path, source))
 
+    # Regla 10: Response tipado, etapas numeradas y retorno único al final.
+    errors.extend(_validate_service_response_stages(path, source))
+
     return errors
 
 
@@ -216,3 +219,132 @@ def _validate_service_blocks(path, source):
                 "de Queries, Functions y resultados."
             )
     return errors
+
+
+def _validate_service_response_stages(path, source):
+    """Comprueba la forma de los endpoints, nunca su lógica o efectos reales.
+
+    Solo se aplica a módulos Controller + Service con endpoints homónimos.
+    No exige response a métodos explícitamente void / Promise<void>.
+    """
+    endpoints = _service_endpoint_contract(path)
+    if endpoints is None:
+        return []
+
+    methods = class_methods(source)
+    lines = source.splitlines()
+    errors = []
+    for index, (name, _decorators, body, line) in enumerate(methods):
+        if name not in endpoints or _service_method_is_void(source, name):
+            continue
+        label = f"Línea {line} ({name})"
+        statements = _service_top_level_statements(body)
+        if not statements:
+            errors.append(
+                f"{label}: [service-response] declara let response: Tipo = valor, "
+                "organiza bloques numerados y termina con return response."
+            )
+            continue
+
+        # 1. El resultado tiene un único nombre y un tipo TypeScript explícito.
+        declaration = statements[0]
+        typed = (
+            len(declaration) >= 6
+            and declaration[:3] == ["let", "response", ":"]
+            and "=" in declaration[3:-1]
+        )
+        if not typed:
+            errors.append(
+                f"{label}: [service-response] la primera instrucción debe ser "
+                "let response: Tipo = valor; (no const ni any). "
+                "Inicializa un objeto válido para su tipo."
+            )
+        elif declaration[3] in {"any", "unknown"}:
+            errors.append(
+                f"{label}: [service-response] usa un tipo concreto para response, "
+                "definido en dto/ o types/, no any/unknown."
+            )
+
+        # 2. La variable se actualiza o utiliza al coordinar las etapas.
+        between = [token for statement in statements[1:-1] for token in statement]
+        if typed and not _service_response_write(between):
+            errors.append(
+                f"{label}: [service-response] asigna un resultado a response "
+                "(response = ..., response.campo = ..., Object.assign(...)) "
+                "en alguna etapa; no devuelvas el valor inicial sin procesar."
+            )
+
+        # 3. El último retorno es siempre el resultado acumulado.
+        if statements[-1] != ["return", "response"] or any(
+            statement and statement[0] == "return"
+            for statement in statements[:-1]
+        ):
+            errors.append(
+                f"{label}: [service-response] el método debe finalizar con "
+                "un único return response; sin retornos anticipados."
+            )
+
+        # 4. Las etapas documentan su responsabilidad sin fijar nombres rígidos.
+        last_line = methods[index + 1][3] - 1 if index + 1 < len(methods) else len(lines)
+        segment = "\n".join(lines[max(0, line - 1):last_line])
+        numbering = [
+            int(match.group(1))
+            for match in re.finditer(
+                r"(?m)^\s*(?://|/\*)\s*(?:Paso\s+)?(\d+)\s*(?:[.):-]\s*)?[\wÁÉÍÓÚÜÑáéíóúüñ]",
+                segment,
+            )
+        ]
+        if not numbering:
+            errors.append(
+                f"{label}: [service-stages] documenta las etapas con "
+                "// 1. Descripción, // 2. Descripción, etc. "
+                "Llama Functions estáticas para cada bloque de negocio."
+            )
+        elif numbering != list(range(1, len(numbering) + 1)):
+            errors.append(
+                f"{label}: [service-stages] numeración de etapas inválida "
+                f"{numbering}; deben empezar en 1 y continuar sin saltos."
+            )
+    return errors
+
+
+def _service_top_level_statements(body):
+    """Sentencias separadas por ';' fuera de expresiones u objetos anidados."""
+    result = []
+    current = []
+    nesting = []
+    matches = {")": "(", "]": "[", "}": "{"}
+    for value in body:
+        if value == ";" and not nesting:
+            if current:
+                result.append(current)
+            current = []
+            continue
+        current.append(value)
+        if value in {"(", "[", "{"}:
+            nesting.append(value)
+        elif value in matches and nesting and nesting[-1] == matches[value]:
+            nesting.pop()
+    if current:
+        result.append(current)
+    return result
+
+
+def _service_response_write(values):
+    """Detecta escrituras obvias, no garantiza que la respuesta sea correcta."""
+    compact = "".join(values)
+    return bool(
+        re.search(r"\bresponse(?:\.\w+|\[[^\]]+\])?=(?!=|>)", compact)
+        or re.search(r"\bObject\.assign\(response,", compact)
+    )
+
+
+def _service_method_is_void(source, name):
+    """No impone return response a métodos con retorno explícito void."""
+    escaped = re.escape(name)
+    pattern = (
+        r"\b" + escaped + r"\s*\("
+        r"(?:[^()]|\([^()]*\))*\)"
+        r"\s*:\s*(?:void|Promise\s*<\s*void\s*>)\s*\{"
+    )
+    return bool(re.search(pattern, source, re.S))

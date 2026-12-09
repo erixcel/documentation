@@ -40,6 +40,26 @@ def check_turn(payload, kind, suffix, validator, documentation):
                 if name.endswith(".seed.ts")
                 and str(Path(name).parent) in seed_directories
             })
+    if kind == "Type":
+        # También detecta nombres incorrectos (*.ts) dentro de carpetas types/.
+        modified = sorted(
+            name for name, sha in after.items()
+            if name.endswith(".ts")
+            and "types" in Path(name).parts[:-1]
+            and before.get(name) != sha
+        )
+    if kind == "Service":
+        # Si se crea, cambia o elimina un Controller, comprobar su Service
+        # hermano aunque el archivo .service.ts no se haya editado.
+        controllers_changed = {
+            name for name in set(before) | set(after)
+            if name.endswith(".controller.ts") and before.get(name) != after.get(name)
+        }
+        service_siblings = {
+            name.replace(".controller.ts", ".service.ts")
+            for name in controllers_changed
+        }
+        modified = sorted(set(modified) | (service_siblings & set(current)))
     if kind == "Controller":
         # A DTO created, edited, or deleted also rechecks its sibling Controller(s).
         dto_changes = {

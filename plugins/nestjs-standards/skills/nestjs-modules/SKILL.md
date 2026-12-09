@@ -28,7 +28,7 @@ Aplica al trabajar con `src/modules/** (controllers, services, modules)` en un b
 
 ## Regla para `*.service.ts`
 
-Al trabajar con cualquier Service, **solo imports, decoradores y exactamente una clase `export class NombreService` con `@Injectable()`**. Prohibido declarar `type`, `interface`, `const`, `let`, `var`, `enum`, funciones o clases auxiliares a nivel del archivo o reexports. Se permiten variables locales en métodos, propiedades, tipos usados en firmas, genéricos e `import type`. Extrae los contratos a DTO/archivos adecuados según consumidores; coloca utilidades propias del servicio en métodos privados o reutiliza `functions/` cuando corresponda. No borres ni deformes contratos existentes: mueve sus definiciones y actualiza imports. Consulta la [regla completa de Services](https://docs.erixcel.com/desarrollo/nestjs/src/modules-guia) y ejecuta Service Validator.
+Al trabajar con cualquier Service, **solo imports, decoradores y exactamente una clase `export class NombreService` con `@Injectable()`**. Prohibido declarar `type`, `interface`, `const`, `let`, `var`, `enum`, funciones o clases auxiliares a nivel del archivo o reexports. Se permiten variables locales en métodos, propiedades, tipos usados en firmas, genéricos e `import type`. Extrae los contratos a DTO/archivos adecuados según consumidores; extrae los bloques auxiliares a `functions/*.function.ts` con métodos `static` y `@TraceNode`; no crees métodos privados adicionales en el Service base. No borres ni deformes contratos existentes: mueve sus definiciones y actualiza imports. Consulta la [regla completa de Services](https://docs.erixcel.com/desarrollo/nestjs/src/modules-guia) y ejecuta Service Validator.
 
 ## Excepción para Controllers de webhooks
 
@@ -41,6 +41,12 @@ Cuando existan `<nombre>.controller.ts` y `<nombre>.service.ts`, el Service tend
 ## Convención de respuesta y bloques numerados en Services
 
 En cada endpoint de Service que devuelve datos, utiliza una primera instrucción `let response: TipoDato = valorInicial;` con tipo concreto de `dto/` o `types/`, actualiza ese resultado por bloques de coordinación con comentarios consecutivos (`// 1. Validaciones`, `// 2. Registro`, `// 3. Eventos`, según corresponda) y termina con un único `return response;`. No realices retornos intermedios ni uses `any`, `unknown` o `{} as Tipo` para eludir el tipado. Las transformaciones y reglas de negocio viven en `functions/*.function.ts` con métodos `static`; los efectos de BD quedan en Queries y los eventos en sus servicios inyectados. No crees etapas artificiales: permite una etapa si basta. Los métodos explícitamente `void`/`Promise<void>` y los Services sin Controller hermano no necesitan esta estructura. Ejecuta Service Validator, TypeScript y pruebas de negocio tras cada refactor.
+
+## Prohibición de carpetas services/ dentro de módulos
+
+**Ningún módulo NestJS de Erixcel puede tener `services/` ni archivos `*.service.ts` anidados.** El único Service permitido en el módulo es `<nombre>.service.ts`, hermano de `<nombre>.module.ts` y `<nombre>.controller.ts` (Controller y Service son opcionales). Cada submódulo auténtico en `modules/<hijo>/` puede tener su propio Service base, pero no otra carpeta `services/`.
+
+Antes de migrar código de `services/`, localiza los consumidores y sus efectos: extrae validaciones, cálculos y transformaciones **atómicas** a `functions/*.function.ts`, con métodos `static` y `@TraceNode`; conserva inyección de dependencias, Queries, publicación de eventos y coordinación en el Service base. Si un antiguo Service realmente requiere su propia DI o límites transaccionales, crea un submódulo adecuado en lugar de convertirlo mecánicamente en Function. Actualiza providers, imports, exports, tests y el orden de efectos. Ejecuta Module Validator, Service Validator y Function Validator, TypeScript y pruebas funcionales. Los Hooks comprueban la ubicación y sintaxis, no pueden asegurar semánticamente la atomicidad.
 
 ## Puntos de atención
 

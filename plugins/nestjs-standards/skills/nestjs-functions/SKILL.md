@@ -30,6 +30,10 @@ Aplica a utilidades compartidas `src/functions/*.function.ts` y utilidades local
 
 Cuando un Service vinculado a un Controller requiera ramas, bucles, normalización, validaciones de negocio o transformaciones de arrays, divídelas en bloques `NombreFunction.metodo(...)` con métodos `static` y `@TraceNode({ name, type: 'method' })`. El Service conserva solo los métodos de endpoints, la coordinación e inyección de Queries. Crea `functions/` dentro del módulo cuando es privado; para compartidos usa el ancestro común más cercano. Los contratos internos pueden vivir en `types/*.type.ts`; no los declares dentro de las Functions. Las Functions no acceden directamente a la base de datos ni dependen de providers inyectados.
 
+## Functions como únicos bloques auxiliares de los módulos
+
+Se prohíbe crear `services/` dentro de `src/modules/**` o de submódulos. El único Service de cada módulo, cuando es necesario, es `<nombre>.service.ts` junto a Module y Controller. Para reemplazar Services auxiliares, extrae **únicamente lógica pura y atómica** a Functions estáticas instrumentadas individualmente con `@TraceNode`. No copies clases `@Injectable` a `functions/`: Functions no aceptan DI, consultas de tablas, transacciones, eventos externos ni providers. El Service base orquesta Queries, inyección, efectos y resultados por etapas. Si hay una responsabilidad con su propia DI/estado, muévela a un submódulo real en `modules/<nombre>/` si es apropiado. Antes de cambiar imports o proveedores conserva contratos, orden, seguridad y pruebas.
+
 ## Puntos de atención
 
 **Regla estricta de los .function.ts:** solo imports y exactamente una clase `<Nombre>Function`. No declares `type`, `interface`, `const` ni funciones independientes de la clase. Importa los tipos desde otros archivos si necesitas contratos, conservando la API pública. **Todos** los métodos, incluidos auxiliares y privados, deben ser `static` y llevar `@TraceNode({ name: '...', type: 'method' })` importado desde `@erixcel/traceflow`. En estos archivos no uses el decorador antiguo `@Trace` ni `from 'traceflow'`.

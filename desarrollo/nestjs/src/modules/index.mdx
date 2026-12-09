@@ -30,14 +30,15 @@ src/modules/
         └── user.module.ts
 ```
 
-El conjunto mínimo de una funcionalidad incluye `*.controller.ts`, `*.service.ts`, `*.module.ts` y una carpeta `dto/` con los DTO necesarios. Los guards y estrategias pueden agregarse si la funcionalidad lo requiere.
+El único archivo obligatorio de una funcionalidad es `<nombre>.module.ts`; el Controller y **su único Service base** son opcionales según necesidad. Los DTO, Functions, Types y Guards se agregan solo cuando sean necesarios. **No se permite `services/` dentro del módulo ni otro `*.service.ts` auxiliar**: la lógica independiente pertenece a `functions/`.
 
 ## Separación estricta de responsabilidades
 
 | Archivo | Debe hacer | No debe hacer |
 | --- | --- | --- |
 | `*.controller.ts` | Definir endpoints, guards, parámetros, DTOs y Swagger. | Consultas de BD, validaciones manuales, transformaciones o lógica de negocio. |
-| `*.service.ts` | Implementar reglas de negocio, sanitización, coordinación de queries y construcción de resultados. | Acceso SQL o Drizzle directo: debe utilizar la capa `queries`. |
+| `<nombre>.service.ts` | Orquestar los métodos homónimos a los endpoints, Queries/providers y etapas de `response` tipado. | Servicios auxiliares, lógica de negocio extensa, consultas SQL directas. |
+| `functions/*.function.ts` | Encapsular bloques atómicos con métodos `static` y `@TraceNode`. | Providers NestJS, `@Injectable()`, transacciones y consultas directas. |
 | `*.module.ts` | Registrar controllers, providers, imports y exports de NestJS. | Lógica de endpoints o consultas. |
 | `dto/*.dto.ts` | Declarar datos de entrada/salida, validaciones y Swagger. | Consultas, lógica de negocio o dependencias de servicios. |
 
@@ -54,16 +55,20 @@ Los métodos de Service que devuelven datos deben presentar una secuencia legibl
 
 ## Correspondencia Controller → Service y Functions
 
-Los métodos públicos del Service de un módulo con Controller deben corresponder **uno a uno, por nombre, a los handlers HTTP del Controller hermano**. Por ejemplo, `list()` delega a `this.orderService.list()`. No deben existir helpers privados ni métodos de negocio adicionales dentro del Service: mueve procesamiento, ramas y transformaciones reutilizables a `functions/*.function.ts`, donde `NombreFunction` los encapsula en métodos `static` con `@TraceNode`. El Service conserva inyección, consultas mediante Queries, coordinación y retorno. En módulos sin Controller, el Service puede seguir siendo un provider interno sin endpoint asociado.
+Los métodos públicos del Service de un módulo con Controller deben corresponder **uno a uno, por nombre, a los handlers HTTP del Controller hermano**. Por ejemplo, `list()` delega a `this.orderService.list()`. No deben existir helpers privados ni métodos de negocio adicionales dentro del Service: mueve procesamiento, ramas y transformaciones reutilizables a `functions/*.function.ts`, donde `NombreFunction` los encapsula en métodos `static` con `@TraceNode`. El Service conserva inyección, consultas mediante Queries, coordinación y retorno. En módulos sin Controller, el único Service **base** puede seguir siendo un provider interno sin endpoint asociado, pero nunca dentro de una carpeta `services/`.
 
 Los contratos internos van a `types/*.type.ts`; `dto/` permanece para contratos y validaciones HTTP. Las carpetas `types/` y `functions/` son opcionales según complejidad. Consulta [la guía de módulos](/desarrollo/nestjs/src/modules-guia) y [types](/desarrollo/nestjs/src/types/index).
+
+## Prohibición de Services auxiliares dentro de módulos
+
+En `src/modules/<nombre>/` solo puede existir, si hace falta, `<nombre>.service.ts` junto a `<nombre>.controller.ts` y `<nombre>.module.ts`. Quedan prohibidas carpetas `services/` y cualquier `*.service.ts` anidado. Las validaciones y transformaciones atómicas se ubican en `functions/*.function.ts`, usando métodos `static` con `@TraceNode({ name, type: 'method' })`. El Service base conserva la DI y coordinación de Queries, eventos y respuestas. Un colaborador que realmente requiera un provider propio puede convertirse en **submódulo** con su propio Service base bajo `modules/<hijo>/`, sin fingir que es una Function pura. Consulta [la guía de migración](/desarrollo/nestjs/src/modules-guia).
 
 ## Services: reglas obligatorias
 
 1. Inyecta las clases `Query` pertinentes; toda lectura/escritura a PostgreSQL se efectúa en `src/queries`.
 2. Los métodos invocados directamente por controllers utilizan `@Trace({ name: '...', type: 'service' })`.
-3. Los métodos auxiliares se instrumentan con `type: 'method'` o `type: 'transformation'` cuando corresponda.
-4. Sanitiza campos de texto en `create` y `update` con `StringFunction` según la necesidad del dato; preserva secretos y campos excluidos.
+3. No añadas métodos auxiliares al Service de un Controller; encapsula los bloques auxiliares en `functions/*.function.ts` con métodos `static` y `@TraceNode`.
+4. Sanitiza campos de texto en `create` y `update` delegando el bloque en `StringFunction` según la necesidad del dato; preserva secretos y campos excluidos.
 5. La paginación estándar devuelve `{ data, meta: PaginationFunction.createPaginationMeta(total, page, limit) }`.
 6. Para evitar consultas **N+1**, agrupa identificadores, consulta en lote y relaciona resultados con `Map` cuando sea posible.
 7. Maneja los errores de negocio y **no expongas contraseñas, hashes ni datos sensibles** en el resultado.

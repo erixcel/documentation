@@ -26,7 +26,7 @@ class HookRegistryTests(unittest.TestCase):
                     self.assertIsNotNone(match, command)
                     command_files.append(match.group(1))
         root_scripts = {p.name for p in HOOKS.glob("*.py")}
-        self.assertEqual(len(command_files), 12)
+        self.assertEqual(len(command_files), 13)
         self.assertEqual(len(set(command_files)), 12)
         self.assertEqual(root_scripts, set(command_files))
         self.assertEqual(

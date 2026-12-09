@@ -1,11 +1,11 @@
 {
   "name": "nestjs-standards",
-  "version": "1.12.0",
-  "description": "Nueve Skills NestJS y doce Hooks independientes para Query, Core, Controllers, Services, Modules, DTO, Functions, Drizzle, Seeds, Scripts y TypeScript.",
+  "version": "1.13.0",
+  "description": "Diez Skills y trece Hooks independientes NestJS; Services delgados, Methods por endpoint, Functions estáticas y types internos.",
   "skills": "./skills/",
   "interface": {
     "displayName": "Erixcel NestJS",
-    "shortDescription": "9 Skills y 12 Hooks NestJS de Erixcel",
+    "shortDescription": "10 Skills y 13 Hooks NestJS de Erixcel",
     "developerName": "Erixcel",
     "category": "Developer Tools"
   }

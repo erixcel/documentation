@@ -1,7 +1,7 @@
 {
   "name": "nestjs-standards",
-  "version": "1.13.0",
-  "description": "Diez Skills y trece Hooks independientes NestJS; Services delgados, Methods por endpoint, Functions estáticas y types internos.",
+  "version": "1.14.0",
+  "description": "Diez Skills y trece Hooks NestJS; Services por endpoint con response tipado, bloques numerados, Functions estáticas y types internos.",
   "skills": "./skills/",
   "interface": {
     "displayName": "Erixcel NestJS",

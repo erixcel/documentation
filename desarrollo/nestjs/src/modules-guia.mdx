@@ -161,6 +161,36 @@ export class OrderFunction {
 }
 ~~~
 
+### Forma visual obligatoria de un endpoint en Service
+
+Para un método que **devuelve datos**, el Service declara al inicio un **acumulador con tipo explícito** (`let response: Tipo = valorInicial;`), separa las etapas con comentarios **numerados consecutivamente desde 1**, actualiza la respuesta cuando corresponde y finaliza con **un solo `return response;`**. El nombre y el número de etapas se adaptan a la operación; no hay que inventar tres etapas si solo existe una.
+
+~~~typescript
+async webhook(request: WebhookRequest): Promise<WebhookResult> {
+  let response: WebhookResult = {
+    accepted: false,
+    webhookId: request.webhookId,
+  };
+
+  // 1. Validar el evento recibido
+  response = WebhookFunction.validate(request, response);
+
+  // 2. Registrar el evento en base de datos
+  const recordId = await this.webhookQuery.register(request);
+  response = WebhookFunction.withRecordId(response, recordId);
+
+  // 3. Disparar los eventos necesarios
+  await this.eventPublisher.publish(recordId);
+  response = WebhookFunction.markPublished(response);
+
+  return response;
+}
+~~~
+
+**Qué se valida estáticamente:** `let response` debe ser la primera instrucción, incluir un tipo concreto (no `any`/`unknown`) y un inicializador válido; al menos una etapa `// 1. Descripción`; numeración `1, 2, 3, ...` sin saltos; uso o actualización de `response` durante las etapas; y un único `return response` al final, sin otros retornos. Puedes usar `// 1 Validaciones`, `// 2) Registro` u otras variantes legibles. No coloques transformaciones ni validaciones de negocio extensas en el Service: llama métodos `static` de `functions/` y Queries o providers inyectados para operaciones con efectos. La variable no debe ocultar errores ni inicializarse con `{} as Tipo` para saltarse el tipado.
+
+**Excepciones:** métodos con retorno explícito `void` o `Promise<void>` no necesitan un `response` ni un retorno con datos. La regla no se aplica a Services sin Controller hermano. Los métodos de respuesta HTTP y los acuses `res.sendStatus(200)` siguen perteneciendo al Controller; no confundas el resultado de negocio `response` con el objeto `Response` de Express. Especialmente para webhooks de pagos, conserva la verificación de firma, idempotencia y persistencia segura antes de responder al proveedor cuando su contrato lo exija.
+
 El **Service Validator** comprueba la correspondencia de nombres con el Controller hermano, rechaza métodos extra y señala bloques `if/for/while/switch/try` y transformaciones `.map/.filter/.reduce/.sort/.flatMap` dentro de Services de endpoints. El **Type Validator** comprueba sufijos y declaraciones de `types/*.type.ts`; el **Function Validator** comprueba nombres, métodos estáticos y TraceNode. Son verificaciones estáticas, no una prueba formal de equivalencia de negocio: Codex debe preservar firmas, tipado, transacciones, control de errores y comportamiento mediante tests. Si el Service solo delega a una Query y no tiene transformaciones, no necesita crear una Function artificial.
 
 ## Reglas obligatorias para controllers

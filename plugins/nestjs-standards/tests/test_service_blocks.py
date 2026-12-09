@@ -34,15 +34,26 @@ export class OrderController {
 
 SERVICE = """import { Injectable } from '@nestjs/common';
 import { OrderFunction } from './functions/order.function';
+import type { OrderResult } from './types/order-result.type';
 @Injectable()
 export class OrderService {
   constructor(private readonly orderQuery: OrderQuery) {}
-  async list() {
+  async list(): Promise<OrderResult[]> {
+    let response: OrderResult[] = [];
+
+    // 1. Consultar pedidos
     const rows = await this.orderQuery.findAll();
-    return OrderFunction.normalize(rows);
+
+    // 2. Preparar el resultado
+    response = OrderFunction.normalize(rows);
+    return response;
   }
-  async create() {
-    return this.orderQuery.insert();
+  async create(): Promise<OrderResult> {
+    let response: OrderResult = { id: '' };
+
+    // 1. Crear registro
+    response = await this.orderQuery.insert();
+    return response;
   }
 }
 """
@@ -79,7 +90,7 @@ class ServiceBlockRulesTests(unittest.TestCase):
         self.assertEqual(validate_function(fn), [])
 
     def test_extra_private_or_public_service_methods_are_rejected(self):
-        bad = SERVICE.replace("  async create() {",
+        bad = SERVICE.replace("  async create(): Promise<OrderResult> {",
             "  private calculate() { return 2; }\n  async extra() { return 1; }\n  async create() {")
         self.put("order.service.ts", bad)
         issues = validate_service(self.service)
@@ -87,7 +98,7 @@ class ServiceBlockRulesTests(unittest.TestCase):
         self.assertTrue(any("[service-endpoints]" in x and "extra" in x for x in issues), issues)
 
     def test_missing_controller_endpoint_method_is_rejected(self):
-        self.put("order.service.ts", SERVICE.replace("  async create() {\n    return this.orderQuery.insert();\n  }\n", ""))
+        self.put("order.service.ts", SERVICE[:SERVICE.index("  async create():")] + "}\n")
         self.assertTrue(any("[service-endpoints]" in x and "create" in x for x in validate_service(self.service)))
 
     def test_controller_delegation_method_name_must_match_handler(self):
@@ -98,8 +109,8 @@ class ServiceBlockRulesTests(unittest.TestCase):
 
     def test_service_business_branches_and_array_transformations_move_to_static_blocks(self):
         bad = SERVICE.replace(
-            "    return OrderFunction.normalize(rows);",
-            "    if (!rows.length) return [];\n    return rows.map(row => row);")
+            "    response = OrderFunction.normalize(rows);",
+            "    if (!rows.length) return [];\n    response = rows.map(row => row);")
         self.put("order.service.ts", bad)
         errors = validate_service(self.service)
         self.assertTrue(any("[service-blocks]" in x and "map" in x for x in errors), errors)
@@ -124,6 +135,67 @@ class ServiceBlockRulesTests(unittest.TestCase):
         errors = validate_types(invalid)
         self.assertTrue(any("[type-name]" in e for e in errors), errors)
         self.assertTrue(any("[type-only]" in e for e in errors), errors)
+
+    def test_response_requires_explicit_type_and_mutable_declaration(self):
+        bad = SERVICE.replace("let response: OrderResult[] = []", "const response = []")
+        self.put("order.service.ts", bad)
+        errors = validate_service(self.service)
+        self.assertTrue(any("[service-response]" in e and "primera instrucción" in e for e in errors), errors)
+
+    def test_response_must_be_final_return_not_direct_query_return(self):
+        bad = SERVICE.replace("    return response;", "    return this.orderQuery.findAll();", 1)
+        self.put("order.service.ts", bad)
+        errors = validate_service(self.service)
+        self.assertTrue(any("[service-response]" in e and "return response" in e for e in errors), errors)
+
+    def test_numbered_stages_must_start_at_one_without_gaps(self):
+        bad = SERVICE.replace("// 1. Consultar pedidos", "// 2. Consultar pedidos")
+        self.put("order.service.ts", bad)
+        errors = validate_service(self.service)
+        self.assertTrue(any("[service-stages]" in e and "numeración" in e for e in errors), errors)
+
+    def test_service_without_stage_comments_is_rejected(self):
+        bad = SERVICE.replace("// 1. Consultar pedidos", "// Consultar pedidos")
+        bad = bad.replace("// 2. Preparar el resultado", "// Preparar el resultado")
+        self.put("order.service.ts", bad)
+        self.assertTrue(any("[service-stages]" in e for e in validate_service(self.service)))
+
+    def test_initial_response_must_be_used_by_a_stage(self):
+        bad = SERVICE.replace("    response = OrderFunction.normalize(rows);",
+                              "    OrderFunction.normalize(rows);")
+        self.put("order.service.ts", bad)
+        errors = validate_service(self.service)
+        self.assertTrue(any("[service-response]" in e and "valor inicial" in e for e in errors), errors)
+
+    def test_response_property_update_is_accepted(self):
+        updated = SERVICE.replace(
+            "    response = OrderFunction.normalize(rows);",
+            "    response[0] = OrderFunction.normalize(rows)[0];")
+        self.put("order.service.ts", updated)
+        self.assertEqual(validate_service(self.service), [])
+
+    def test_explicit_void_endpoint_can_omit_response(self):
+        controller = CONTROLLER.replace("@Post('create')", "@Post('create')")
+        self.put("order.controller.ts", controller)
+        self.put("order.service.ts", SERVICE.replace(
+            """  async create(): Promise<OrderResult> {
+    let response: OrderResult = { id: '' };
+
+    // 1. Crear registro
+    response = await this.orderQuery.insert();
+    return response;
+  }""",
+            """  async create(): Promise<void> {
+    await this.orderQuery.insert();
+  }"""
+        ))
+        self.assertEqual(validate_service(self.service), [])
+
+    def test_response_return_uses_single_exit(self):
+        bad = SERVICE.replace("    response = OrderFunction.normalize(rows);",
+                              "    return response;\n    response = OrderFunction.normalize(rows);")
+        self.put("order.service.ts", bad)
+        self.assertTrue(any("retornos anticipados" in e for e in validate_service(self.service)))
 
     def test_new_hook_detects_types_and_service_after_only_controller_changes(self):
         self.put("order.service.ts", SERVICE)

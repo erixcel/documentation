@@ -50,6 +50,8 @@ El conjunto mínimo de una funcionalidad incluye `*.controller.ts`, `*.service.t
 5. **Parámetros y resultados tipados:** usa DTOs en lugar de `any` y no dupliques definiciones complejas dentro del controller.
 6. **Rutas protegidas:** aplica `@UseGuards` y `@ApiBearerAuth` donde la ruta requiera autenticación; no expongas rutas públicas o privadas por accidente.
 
+Los métodos de Service que devuelven datos deben presentar una secuencia legible: **`let response: Tipo = valorInicial` al inicio**, comentarios `// 1. ...`, `// 2. ...` para las operaciones de coordinación, y **un único `return response` al final**. Las Functions estáticas realizan transformaciones, los providers/Queries efectúan operaciones externas y el Service reúne el resultado. Los métodos declarados `void` o `Promise<void>` quedan exceptuados. Consulta [el ejemplo completo](/desarrollo/nestjs/src/modules-guia).
+
 ## Correspondencia Controller → Service y Functions
 
 Los métodos públicos del Service de un módulo con Controller deben corresponder **uno a uno, por nombre, a los handlers HTTP del Controller hermano**. Por ejemplo, `list()` delega a `this.orderService.list()`. No deben existir helpers privados ni métodos de negocio adicionales dentro del Service: mueve procesamiento, ramas y transformaciones reutilizables a `functions/*.function.ts`, donde `NombreFunction` los encapsula en métodos `static` con `@TraceNode`. El Service conserva inyección, consultas mediante Queries, coordinación y retorno. En módulos sin Controller, el Service puede seguir siendo un provider interno sin endpoint asociado.

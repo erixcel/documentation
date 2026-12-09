@@ -31,7 +31,9 @@ plugins/nestjs-standards/
     └── test_extended_hooks.py
 ```
 
-**Dentro de un módulo no se permite `services/`:** solo `<nombre>.service.ts` en la raíz del módulo, con Controller y Module hermanos opcionales, y bloques puros dentro de `functions/*.function.ts`. Los Services que necesitan DI y responsabilidad independiente se estructuran como submódulos reales; el Module Validator inspecciona incluso carpetas `services/` vacías. El Hook no mueve clases ni garantiza atomicidad semántica.\n\nLa Skill `nestjs-types` documenta los contratos internos de `types/`, separándolos de los DTO HTTP. Las carpetas `types/` y `functions/` son opcionales cuando no hay contratos ni bloques complejos.
+**Dentro de un módulo no se permite `services/`:** solo `<nombre>.service.ts` en la raíz del módulo, con Controller y Module hermanos opcionales, y bloques puros dentro de `functions/*.function.ts`. Los Services que necesitan DI y responsabilidad independiente se estructuran como submódulos reales; el Module Validator inspecciona incluso carpetas `services/` vacías. El Hook no mueve clases ni garantiza atomicidad semántica.
+
+La Skill `nestjs-types` documenta los contratos internos de `types/`, separándolos de los DTO HTTP. Las carpetas `types/` y `functions/` son opcionales cuando no hay contratos ni bloques complejos.
 
 Las Skills consultan las páginas de [documentación de Erixcel](https://docs.erixcel.com/desarrollo/nestjs/creacion-proyecto) como fuente de verdad.
 

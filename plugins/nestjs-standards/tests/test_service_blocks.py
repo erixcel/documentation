@@ -90,7 +90,7 @@ class ServiceBlockRulesTests(unittest.TestCase):
         self.assertEqual(validate_function(fn), [])
 
     def test_extra_private_or_public_service_methods_are_rejected(self):
-        bad = SERVICE.replace("  async create() {",
+        bad = SERVICE.replace("  async create(): Promise<OrderResult> {",
             "  private calculate() { return 2; }\n  async extra() { return 1; }\n  async create() {")
         self.put("order.service.ts", bad)
         issues = validate_service(self.service)

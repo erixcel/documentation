@@ -6,7 +6,7 @@ sidebarTitle: "Hooks"
 Los siguientes Hooks pertenecen **exclusivamente a Erixcel NestJS**.
 No se mezclan con los validadores del otro plugin. Para instalarlos y activarlos, sigue la [guía de Erixcel NestJS](/ia/nestjs).
 
-## Hooks por evento (12)
+## Hooks por evento (13)
 
 ### Antes de comenzar
 
@@ -34,7 +34,7 @@ Valida las funciones setup de `.core.ts` y su integración.
 Valida `.controller.ts`: decoradores HTTP, Swagger y delegación al Service.
 </Card>
 <Card title="Service Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/nestjs-standards/hooks/hooks.json" horizontal>
-Valida `.service.ts`: una clase Service exportada sin tipos o helpers a nivel superior; acceso a datos mediante Queries.
+Valida `.service.ts`: métodos correspondientes a endpoints del Controller y lógica en Functions estáticas; datos mediante Queries.
 </Card>
 <Card title="Module Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/nestjs-standards/hooks/hooks.json" horizontal>
 Valida `.module.ts`: archivos hermanos y submódulos agrupados en `modules/`; solo `app.module.ts` exceptuado.
@@ -44,6 +44,9 @@ Valida `.dto.ts`: contratos, trazabilidad y separación de capas.
 </Card>
 <Card title="Function Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/nestjs-standards/hooks/hooks.json" horizontal>
 Valida `.function.ts`: una clase sin types/interfaces sueltos; métodos static con `@TraceNode`.
+</Card>
+<Card title="Type Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/nestjs-standards/hooks/hooks.json" horizontal>
+Valida `types/*.type.ts`: contratos internos type/interface sin lógica ejecutable.
 </Card>
 <Card title="Table Validator" icon="shield-check" href="https://github.com/erixcel/documentation/blob/main/plugins/nestjs-standards/hooks/hooks.json" horizontal>
 Valida `.table.ts`: solo pgEnum, pgTable exportado y timestamps directos; sin types ni helpers.

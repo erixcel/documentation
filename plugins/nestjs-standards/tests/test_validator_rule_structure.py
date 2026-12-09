@@ -15,7 +15,7 @@ ENTRYPOINTS = {
     "query": ("validate_query", 5),
     "script": ("validate_script", 3),
     "seed": ("validate_seed", 6),
-    "service": ("validate_service", 9),
+    "service": ("validate_service", 10),
     "table": ("validate_table", 5),
     "tsconfig": ("validate_tsconfig", 4),
     "types": ("validate_types", 3),
